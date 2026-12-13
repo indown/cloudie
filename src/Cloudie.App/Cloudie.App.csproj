@@ -23,6 +23,8 @@
     <LangVersion>latest</LangVersion>
     <DefaultLanguage>zh-Hans</DefaultLanguage>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Program.cs is the entry point: a second launch hands over to the running app before any XAML is loaded. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <EnableWindowsTargeting Condition="!$([MSBuild]::IsOSPlatform('Windows'))">true</EnableWindowsTargeting>
   </PropertyGroup>
 

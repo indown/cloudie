@@ -74,6 +74,23 @@ Notes for anyone (human or agent) continuing this code base.
   推荐歌单 at 06:00 Beijing time (`HomeSnapshot.RecommendationDay`), so the same account on the same day paints the
   snapshot and fetches nothing; the 每日推荐 list page is keyed by that day too. Unlike a playlist, which the listener
   changes at any moment, these need no freshness check within the day.
+- One Cloudie per data directory (`SingleInstance`, Core; `Program.cs`, App). A WinUI app starts as often as it is
+  launched unless it refuses, and two processes over `%LOCALAPPDATA%\Cloudie` undo each other: each keeps its own
+  copy of the settings, the cookies and the cache index and writes whole files back. `Program.Main` replaces the
+  XAML-generated entry point (`DISABLE_XAML_GENERATED_MAIN`) and settles this before any XAML is loaded or any file
+  read: a named mutex says who has the directory, a named pipe carries `?` from a later launch and `+` / `-` back.
+  `-` means there is no window to show (still starting, or already closed); the launch then tries again, mutex
+  first, for ten seconds, so a relaunch right after closing takes over once the old process is gone, and a hung
+  instance costs the launch those ten seconds and a log line. Both names hash the data directory; Windows App
+  SDK's `AppInstance` was not used because it keeps separate lists per app version, and an old and a new build
+  would both run over the same files. Windows lets only the process the user has just started bring a window to
+  the front: the newcomer calls `AllowSetForegroundWindow(ASFW_ANY)` before it asks, and the running app does the
+  `SetForegroundWindow` (`MainWindow.BringToFront`, `SW_RESTORE` first when minimized). To check from WSL, start
+  the exe a second time directly (`run` would stop the first): it exits with 0 at once and the first logs
+  `launched again`. That alone does not prove the foreground part: on the dev machine a freshly started process is
+  let through whoever started it, while a background process that has been running for a while is refused. It was
+  verified with a small topmost window that clicked its own button (so it was the foreground process with the last
+  input, as Explorer is on a double-click) and started the exe from that click.
 - Settings, cookies and the log live in `%LOCALAPPDATA%\Cloudie` (`AppPaths`), not in ApplicationData, so the app
   runs unpackaged; `.github/workflows/build.yml` publishes unpackaged self-contained zips for x64 and ARM64 on every
   push and is the quickest way to compile the WinUI project without a Windows machine.

@@ -1,4 +1,6 @@
 using Cloudie.App.Services;
+using Cloudie.Core.Instancing;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 
 namespace Cloudie.App;
@@ -10,7 +12,12 @@ public partial class App : Application
 
     public static MainWindow? MainWindow { get; private set; }
 
-    public App()
+    private readonly DispatcherQueue _ui = DispatcherQueue.GetForCurrentThread();
+    /// <summary>True from the moment the main window exists until it closes; read by <see cref="ComeForward"/> on a pool thread.</summary>
+    private volatile bool _windowOpen;
+
+    /// <param name="instance">This process's hold on the data directory (see <see cref="Program"/>); null when the guard could not be set up.</param>
+    public App(SingleInstance? instance)
     {
         InitializeComponent();
         Services = AppServices.Create();
@@ -19,7 +26,25 @@ public partial class App : Application
             Services.Log.Error($"Unhandled: {e.Exception}");
             e.Handled = true;
         };
+        if (instance is not null)
+        {
+            instance.ListenFailed += error => Services.Log.Warn($"single instance: {error.Message}");
+            instance.Listen(ComeForward);
+        }
     }
+
+    /// <summary>
+    /// Cloudie was launched again and that launch asks for the window. False while there is none to show, which is
+    /// before <see cref="OnLaunched"/> has made it and after it closed: the launch then asks again, or runs itself
+    /// once this process is gone.
+    /// </summary>
+    private bool ComeForward() =>
+        _windowOpen && _ui.TryEnqueue(() =>
+        {
+            if (!_windowOpen || MainWindow is not { } window) return;
+            Services.Log.Info("launched again: the window comes forward");
+            window.BringToFront();
+        });
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
@@ -30,6 +55,8 @@ public partial class App : Application
         _ = Services.Account.RestoreAsync();
         _ = RestoreSourceAccountAsync();
         MainWindow = new MainWindow();
+        MainWindow.Closed += (_, _) => _windowOpen = false;
+        _windowOpen = true;
         MainWindow.ApplyTheme(theme);
         MainWindow.Activate();
         if (Services.AudioCacheNotice is { } notice) Services.Status.Show(notice);

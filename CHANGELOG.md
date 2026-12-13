@@ -99,3 +99,11 @@
   attributed to the source that replaced it), is logged with its error kind and HRESULT, is never scrobbled,
   and a restored session whose file cannot seek to the saved position starts from the beginning instead of
   being skipped.
+- App/Core: launching Cloudie while it was running opened a second copy (a WinUI app starts as often as it is
+  launched unless it refuses). The two shared one data directory, each with its own copy of the settings, the
+  cookies and the cache index in memory, and each wrote whole files back: a setting changed or an account signed
+  in through one window was undone by the other, and cached songs fell out of the index while their files stayed
+  on disk. A second launch now brings the running window forward (out of the taskbar if it was minimized) and
+  leaves before it has touched the data directory; it waits for a Cloudie that is still starting, and takes over
+  from one that is closing. `SingleInstance` in Core (a mutex and a pipe named after the data directory), a
+  hand-written entry point in `Program.cs`; 150 unit tests.

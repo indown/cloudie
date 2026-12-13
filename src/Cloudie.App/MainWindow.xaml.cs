@@ -119,6 +119,32 @@ public sealed partial class MainWindow : Window
         settings.WindowPlacement = new WindowPlacement(position.X, position.Y, size.Width, size.Height, IsMaximized: false);
     }
 
+    // MARK: Launched again
+
+    private const int SW_RESTORE = 9;
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hwnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hwnd, int command);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hwnd);
+
+    /// <summary>
+    /// Cloudie was launched while it is running: the window comes back instead of a second one opening. Out of the
+    /// taskbar if it was minimized (maximized again if that is what it was), then in front of everything. The
+    /// launching process has passed on its leave to take the foreground; where Windows refuses all the same, it
+    /// flashes the taskbar button.
+    /// </summary>
+    public void BringToFront()
+    {
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        if (IsIconic(hwnd)) ShowWindow(hwnd, SW_RESTORE);
+        SetForegroundWindow(hwnd);
+    }
+
     public void ApplyTheme(AppTheme theme)
     {
         if (Content is FrameworkElement root)
