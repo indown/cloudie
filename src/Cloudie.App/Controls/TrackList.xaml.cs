@@ -191,16 +191,20 @@ public sealed partial class TrackList : UserControl
         LocateButton.StartAnimation(fade);
     }
 
+    /// <summary>
+    /// The scroller reaches the window edges, under the toolbar and the player; the list's padding is what they
+    /// cover. A row behind either of them is not in view.
+    /// </summary>
     private bool IsInView(TrackRow row)
     {
         if (_scroller is null) return true;
         // A virtualised-away row has no container: it is certainly off screen.
         if (List.ContainerFromItem(row) is not FrameworkElement container) return false;
         var top = container.TransformToVisual(_scroller).TransformPoint(new Point(0, 0)).Y;
-        return top + container.ActualHeight > 0 && top < _scroller.ViewportHeight;
+        return top + container.ActualHeight > List.Padding.Top && top < _scroller.ViewportHeight - List.Padding.Bottom;
     }
 
-    /// <summary>Brings the playing song's row to the middle of the view.</summary>
+    /// <summary>Brings the playing song's row to the middle of what the toolbar and the player leave visible.</summary>
     private async void Locate_Click(object sender, RoutedEventArgs e)
     {
         if (_currentRow is not { } row || _scroller is null) return;
@@ -209,7 +213,8 @@ public sealed partial class TrackList : UserControl
         if (List.ContainerFromItem(row) is FrameworkElement container)
         {
             var top = container.TransformToVisual(_scroller).TransformPoint(new Point(0, 0)).Y + _scroller.VerticalOffset;
-            var centred = top - (_scroller.ViewportHeight - container.ActualHeight) / 2;
+            var clear = _scroller.ViewportHeight - List.Padding.Top - List.Padding.Bottom;
+            var centred = top - List.Padding.Top - (clear - container.ActualHeight) / 2;
             _scroller.ChangeView(null, Math.Max(0, centred), null, disableAnimation: false);
         }
     }

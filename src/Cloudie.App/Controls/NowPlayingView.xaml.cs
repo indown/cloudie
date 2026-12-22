@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Cloudie.App.Converters;
 using Cloudie.App.Services;
 using Cloudie.Core.Lyrics;
 using Microsoft.UI.Xaml;
@@ -6,14 +7,21 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.UI;
+using Windows.UI.ViewManagement;
 
 namespace Cloudie.App.Controls;
 
-/// <summary>The immersive page: cover and metadata on the left, synced lyrics on the right.</summary>
+/// <summary>The immersive page: cover and metadata on the left, synced lyrics on the right, over the cover's colours.</summary>
 public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
 {
     private static readonly Brush ActiveBrush = new SolidColorBrush(Microsoft.UI.Colors.White);
     private static readonly Brush InactiveBrush = new SolidColorBrush(Color.FromArgb(0x80, 255, 255, 255));
+    private static readonly Brush LikedBrush = new SolidColorBrush(Color.FromArgb(255, 0xE9, 0xB8, 0x72));
+    private static readonly UISettings UiSettings = new();
+    /// <summary>How much of the stretched cover shows over the two-colour gradient.</summary>
+    private const double WashOpacity = 0.92;
+    /// <summary>The active line rests this far above the middle of the window: the player covers the bottom of it.</summary>
+    private const double LyricsLift = 44;
 
     public PlayerService Player { get; } = App.Services.Player;
     private readonly AccountService _account = App.Services.Account;
@@ -40,7 +48,8 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
                     break;
                 case nameof(PlayerService.CurrentTrack):
                     Raise(nameof(LikeGlyph));
-                    _ = TintAsync();
+                    Raise(nameof(LikeBrush));
+                    Recolour();
                     break;
                 case nameof(PlayerService.UnblockSource):
                 case nameof(PlayerService.ServedQuality):
@@ -49,13 +58,19 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
                     break;
             }
         };
-        _account.LikedSongsChanged += (_, _) => Raise(nameof(LikeGlyph));
+        _account.LikedSongsChanged += (_, _) =>
+        {
+            Raise(nameof(LikeGlyph));
+            Raise(nameof(LikeBrush));
+        };
     }
 
     public IReadOnlyList<LyricLine> Lines => Player.Lyrics.Lines;
     public bool HasLyrics => Player.Lyrics.Lines.Count > 0;
     public string EmptyLyricsText => Player.Lyrics.IsInstrumental ? "纯音乐，请欣赏" : Player.CurrentTrack is null ? string.Empty : "暂无歌词";
-    public string LikeGlyph => Player.CurrentTrack is { } track && _account.IsLiked(track.Id) ? "" : "";
+    private bool IsLiked => Player.CurrentTrack is { } track && _account.IsLiked(track.Id);
+    public string LikeGlyph => IsLiked ? "\uEB52" : "\uEB51";
+    public Brush LikeBrush => IsLiked ? LikedBrush : ActiveBrush;
     public string? SourceLabel
     {
         get
@@ -87,7 +102,7 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
         if (LyricsList.FindDescendant<ScrollViewer>() is not { } scroller) return;
         var transform = container.TransformToVisual(scroller);
         var offset = transform.TransformPoint(new Windows.Foundation.Point(0, 0)).Y + scroller.VerticalOffset;
-        var target = offset - scroller.ViewportHeight / 2 + container.ActualHeight / 2;
+        var target = offset - scroller.ViewportHeight / 2 + container.ActualHeight / 2 + LyricsLift;
         scroller.ChangeView(null, Math.Max(0, target), null, disableAnimation: false);
     }
 
@@ -99,6 +114,31 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
         {
             text.Foreground = brush;
             text.FontSize = size;
+        }
+    }
+
+    // MARK: Backdrop
+
+    /// <summary>A new song: the gradient drifts to its cover's colours and the cover replaces the one stretched over the window.</summary>
+    private void Recolour()
+    {
+        _ = TintAsync();
+        // Without Windows' transparency effects the acrylic layer cannot put the cover out of focus; the gradient is the backdrop then.
+        var cover = EffectsEnabled ? CoverUrlConverter.ImageFor(Player.CurrentTrack?.Album.PicUrl, 80) : null;
+        Wash.Opacity = 0;
+        Wash.Source = cover;
+        // A cover that is already decoded (the cache hands out one image per size) may not announce itself again.
+        if (cover is { PixelWidth: > 0 }) Wash.Opacity = WashOpacity;
+    }
+
+    private void Wash_ImageOpened(object sender, RoutedEventArgs e) => Wash.Opacity = WashOpacity;
+
+    private static bool EffectsEnabled
+    {
+        get
+        {
+            try { return UiSettings.AdvancedEffectsEnabled; }
+            catch { return true; }
         }
     }
 
@@ -114,15 +154,13 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
 
     private static void Animate(GradientStop stop, Color color)
     {
-        var animation = new ColorAnimation { To = color, Duration = new Duration(TimeSpan.FromMilliseconds(600)), EnableDependentAnimation = true };
+        var animation = new ColorAnimation { To = color, Duration = new Duration(Motion.Duration(600)), EnableDependentAnimation = true };
         Storyboard.SetTarget(animation, stop);
         Storyboard.SetTargetProperty(animation, "Color");
         var storyboard = new Storyboard();
         storyboard.Children.Add(animation);
         storyboard.Begin();
     }
-
-    private void Collapse_Click(object sender, RoutedEventArgs e) => Player.ShowNowPlaying = false;
 
     private async void Like_Click(object sender, RoutedEventArgs e)
     {

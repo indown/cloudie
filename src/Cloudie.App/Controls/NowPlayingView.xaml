@@ -3,11 +3,18 @@
     x:Class="Cloudie.App.Controls.NowPlayingView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:lyrics="using:Cloudie.Core.Lyrics">
+    xmlns:lyrics="using:Cloudie.Core.Lyrics"
+    RequestedTheme="Dark">
 
+    <!-- The page is dark in either app theme (white text on the cover's colours), hence RequestedTheme: the glass on it is the dark glass. -->
     <Grid x:Name="Root">
-        <!-- Artwork-tinted gradient backdrop. -->
-        <Rectangle x:Name="Backdrop">
+        <!--
+            Backdrop, bottom to top: the cover's two colours as a gradient (there at once, and all there is when
+            Windows' transparency effects are off); the cover itself, tiny and stretched over the window; an
+            acrylic layer that puts it out of focus and halves its brightness range without washing out its
+            colours; a veil that deepens towards the player.
+        -->
+        <Rectangle>
             <Rectangle.Fill>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                     <GradientStop x:Name="PrimaryStop" Offset="0" Color="#FF3A3A48" />
@@ -15,27 +22,32 @@
                 </LinearGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
+        <Image x:Name="Wash" Stretch="UniformToFill" Opacity="0" HorizontalAlignment="Center" VerticalAlignment="Center" ImageOpened="Wash_ImageOpened">
+            <Image.OpacityTransition>
+                <ScalarTransition Duration="0:0:0.6" />
+            </Image.OpacityTransition>
+        </Image>
+        <Rectangle x:Name="WashBlur">
+            <Rectangle.Fill>
+                <AcrylicBrush TintColor="#FF1C1C22" TintOpacity="0" TintLuminosityOpacity="0.5" FallbackColor="Transparent" />
+            </Rectangle.Fill>
+        </Rectangle>
         <Rectangle>
             <Rectangle.Fill>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Offset="0" Color="#00000000" />
-                    <GradientStop Offset="1" Color="#59000000" />
+                    <GradientStop Offset="0" Color="#59000000" />
+                    <GradientStop Offset="0.12" Color="#33000000" />
+                    <GradientStop Offset="1" Color="#73000000" />
                 </LinearGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
 
-        <Grid Padding="56,24,56,24" ColumnSpacing="48">
+        <!-- Top 72: the caption strip and some air; bottom 112: the floating player. The lyrics alone run through both. -->
+        <Grid Padding="64,72,64,112" ColumnSpacing="56">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="5*" />
                 <ColumnDefinition Width="6*" />
             </Grid.ColumnDefinitions>
-
-            <!-- Collapse chevron beside the window buttons -->
-            <Button Grid.ColumnSpan="2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-36,-8,0,0"
-                    Width="32" Height="32" CornerRadius="16" Background="#1FFFFFFF" BorderThickness="0" Click="Collapse_Click"
-                    AutomationProperties.Name="收起" ToolTipService.ToolTip="收起">
-                <FontIcon Glyph="&#xE70D;" FontSize="12" Foreground="#D9FFFFFF" />
-            </Button>
 
             <!-- Artwork + title. The card is a fixed 480 px square inside a Viewbox, so a short window shrinks it
                  rather than cropping it; the text keeps its size below. -->
@@ -45,7 +57,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Viewbox StretchDirection="DownOnly" MaxWidth="480" MaxHeight="480" HorizontalAlignment="Left" VerticalAlignment="Bottom">
-                    <Border Width="480" Height="480" CornerRadius="16">
+                    <Border Width="480" Height="480" CornerRadius="22" Translation="0,0,48">
                         <Border.Shadow>
                             <ThemeShadow />
                         </Border.Shadow>
@@ -53,27 +65,28 @@
                                Source="{x:Bind Player.CurrentTrack.Album.PicUrl, Mode=OneWay, Converter={StaticResource CoverUrl}, ConverterParameter=800}" />
                     </Border>
                 </Viewbox>
-                <StackPanel Grid.Row="1" Spacing="6">
-                    <TextBlock Text="{x:Bind Player.CurrentTrack.Name, Mode=OneWay}" FontSize="24" FontWeight="SemiBold"
+                <StackPanel Grid.Row="1" Spacing="4">
+                    <TextBlock Text="{x:Bind Player.CurrentTrack.Name, Mode=OneWay}" FontSize="26" FontWeight="Bold"
                                Foreground="White" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{x:Bind Player.CurrentTrack.ArtistNames, Mode=OneWay}" FontSize="16" Foreground="#C0FFFFFF" />
-                    <TextBlock Text="{x:Bind Player.CurrentTrack.Album.Name, Mode=OneWay}" FontSize="14" Foreground="#99FFFFFF" />
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-                        <Button Background="#1FFFFFFF" BorderThickness="0" CornerRadius="16" Click="Like_Click">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="{x:Bind LikeGlyph, Mode=OneWay}" FontSize="14" Foreground="White" />
-                                <TextBlock Text="喜欢" Foreground="White" />
+                    <TextBlock Text="{x:Bind Player.CurrentTrack.ArtistNames, Mode=OneWay}" FontSize="16" Foreground="#D9FFFFFF" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Player.CurrentTrack.Album.Name, Mode=OneWay}" FontSize="14" Foreground="#99FFFFFF" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,14,0,0">
+                        <Button Style="{StaticResource GlassButtonStyle}" Padding="14,0,16,0" Click="Like_Click" AutomationProperties.Name="喜欢">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="{x:Bind LikeGlyph, Mode=OneWay}" FontSize="14" Foreground="{x:Bind LikeBrush, Mode=OneWay}" />
+                                <TextBlock Text="喜欢" />
                             </StackPanel>
                         </Button>
-                        <Border Background="#1FFFFFFF" CornerRadius="16" Padding="12,6"
+                        <Border Style="{StaticResource GlassPanelStyle}" Background="{ThemeResource CloudieGlassControlBrush}" Height="36" CornerRadius="18" Padding="14,0"
                                 Visibility="{x:Bind SourceLabel, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
-                            <TextBlock Text="{x:Bind SourceLabel, Mode=OneWay}" Foreground="White" FontSize="12" />
+                            <TextBlock Text="{x:Bind SourceLabel, Mode=OneWay}" FontSize="12" VerticalAlignment="Center" />
                         </Border>
                     </StackPanel>
                 </StackPanel>
             </Grid>
 
-            <!-- Lyrics column -->
+            <!-- Lyrics column. The list cancels the padding above and below: lines come up from behind the player
+                 (whose glass blurs them) and leave under the caption strip, with no edge in between. -->
             <Grid Grid.Column="1">
                 <TextBlock Text="{x:Bind EmptyLyricsText, Mode=OneWay}" Foreground="#99FFFFFF" FontSize="18"
                            VerticalAlignment="Center" HorizontalAlignment="Center"
@@ -81,11 +94,14 @@
                 <ListView x:Name="LyricsList" ItemsSource="{x:Bind Lines, Mode=OneWay}" SelectionMode="None"
                           IsItemClickEnabled="True" ItemClick="LyricsList_ItemClick"
                           Visibility="{x:Bind HasLyrics, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                          Padding="0,160,0,160">
+                          Margin="0,-72,0,-112" Padding="0,220,0,300">
+                    <ListView.Resources>
+                        <CornerRadius x:Key="ListViewItemCornerRadius">14</CornerRadius>
+                    </ListView.Resources>
                     <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
+                        <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
                             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="Padding" Value="12,10" />
+                            <Setter Property="Padding" Value="14,10" />
                             <Setter Property="MinHeight" Value="0" />
                         </Style>
                     </ListView.ItemContainerStyle>

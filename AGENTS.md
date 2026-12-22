@@ -20,8 +20,43 @@ Notes for anyone (human or agent) continuing this code base.
   goes down with it. Environment variables only reach the Windows process through `WSLENV`; to make every
   NetEase call fail (error bars, retry buttons): `WSLENV=HTTPS_PROXY:HTTP_PROXY HTTPS_PROXY=http://127.0.0.1:9
   HTTP_PROXY=http://127.0.0.1:9 scripts/wsl-dev.sh run`.
-- Design reference: Kumone (https://github.com/missuo/kumone, LGPL-3.0). Feature scope and visual style follow it, but
-  no code is copied from it: Cloudie is MIT, so keep it that way — reimplement from the NetEase API behaviour, never port.
+- Design reference: Kumone (https://github.com/missuo/kumone, LGPL-3.0) for the feature scope, but no code is copied
+  from it: Cloudie is MIT, so keep it that way — reimplement from the NetEase API behaviour, never port. The visual
+  language is Apple's Liquid Glass guidance (https://developer.apple.com/documentation/technologyoverviews/liquid-glass
+  and "Adopting Liquid Glass" beside it), done with WinUI means; "Interface" below says how.
+
+## Interface
+
+- Two layers. The page in `ContentFrame` fills the whole window; the sidebar, the toolbar items, the player and the
+  notices float over it as glass (`MainWindow.xaml`). Content has to be able to scroll *under* them, so a page never
+  pads or insets its scroller: the room is `PagePadding` (Theme.xaml) on the content inside the scroller (a
+  `ListView`'s own `Padding` already is). `ScrollViewer.Padding` would clip at the padding instead. Where content
+  passes under the toolbar and the player it fades into the window colour (the scroll edge effect: `TopEdge`, which
+  follows the page's scroll offset through `MainWindow.WatchScroller`, and a fixed one at the bottom).
+- Glass is in-app acrylic with a low tint plus a rim and a shadow: `GlassPanelStyle` (a `Border`) and
+  `GlassButtonStyle` in `Styles/Theme.xaml`, `Styles/GlassField.xaml` for the search field. It is for the floating
+  layer only and never sits on glass (what is inside the player or the sidebar is plain icons and text; the queue
+  flyout is lifted clear of the player). Windows' "transparency effects" switch and battery saver turn each brush
+  into its `FallbackColor`; keep those opaque enough to read on. `AmbientBackdrop` paints two faint glows in the
+  colour of the playing cover (or of the list on screen) at the bottom of the content layer, so the glass has
+  something to pick up; `Services/Motion` is the "animation effects" switch for the app's own animations.
+- `Styles/Overrides.xaml` (the tint, the corner radii, text fields, sliders) holds new values for keys WinUI's own
+  styles read, and is merged *into* `XamlControlsResources` in App.xaml. Merged beside it, as `Theme.xaml` is, such
+  an override only reaches elements under an explicit `RequestedTheme`: it looked right with 深色 / 浅色 and fell
+  back to stock corners with 跟随系统 and in every dialog. Keys Cloudie invents go in `Theme.xaml`; an override for
+  one control goes in that control's `Resources` (`PlayButton.xaml`, `GlassField.xaml`, the sliders in `PlayerBar`).
+- The sidebar is a `ListView` over `MainViewModel.MenuItems`, not a NavigationView. Its selection follows the page
+  (`MainWindow.Select`); headers are rows the window disables. A selection made in code is reported by
+  `SelectionChanged` only after the list has loaded, long after `_suppressNavigation` is over, so the handler also
+  ignores the row of the page already showing (without that the home page opened twice at start-up).
+- The top 48 px (`TitleStrip`) are the window's caption: Windows takes every click there whatever XAML draws on top.
+  Controls in that strip work only because `MainWindow.UpdateTitleBarRegions` hands their rectangles back as
+  passthrough regions: a new control up there has to be added to `TitleBarControls`. Pages lend the window two
+  things and get them taken back on navigation: `SetInlineTitle` (a list's name and play button in the toolbar once
+  its header has scrolled away) and `SetPageArtwork` (the backdrop colour).
+- The now-playing page covers the whole window (toolbar and sidebar included) and is dark in either theme; while it
+  is up the player moves to the middle of the window and takes the dark theme too, and the caption buttons are
+  painted light.
 
 ## Facts worth knowing
 
@@ -44,8 +79,10 @@ Notes for anyone (human or agent) continuing this code base.
   explicit ranges, but keep this in mind if playback from a Navidrome source stalls.
 - WinUI compile gotchas met so far: `x:DataType` cannot name a nested type; a `Window` cannot use a converter inside
   `x:Bind` (microsoft-ui-xaml #4966), so expose a `Visibility` property instead; a lambda whose single parameter is
-  named `_` turns `_ = SomeAsync()` into an assignment to that parameter (name it `sender`). Compile errors from CI
-  are listed in the job summary and in the check-run annotations (packed, since GitHub shows ten per step).
+  named `_` turns `_ = SomeAsync()` into an assignment to that parameter (name it `sender`); `UIElement`'s transition
+  properties written as property elements on a UserControl (`<controls:NowPlayingView.OpacityTransition>`) pass the
+  XAML compiler and fail in the XBF generator (WMC0612 "Property Not Found"), so they are set in code. Compile errors
+  from CI are listed in the job summary and in the check-run annotations (packed, since GitHub shows ten per step).
 - 歌曲缓存 (`AudioCache`, Core) stores whole files as `cache\{trackId}-{quality}.cache` plus `index.json`, keyed by the
   quality the user asked for. The folder defaults to `%LOCALAPPDATA%\Cloudie\cache` and can be moved
   (`AudioCache.Relocate`; `cache.audio.directory` in settings); `AppServices` falls back to the default when the

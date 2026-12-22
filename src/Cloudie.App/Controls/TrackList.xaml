@@ -45,11 +45,15 @@
     <ListView x:Name="List" ItemsSource="{x:Bind Rows, Mode=OneWay}" SelectionMode="None" IsItemClickEnabled="True"
               ItemClick="List_ItemClick" DoubleTapped="List_DoubleTapped" ShowsScrollingPlaceholders="False"
               Header="{x:Bind Header, Mode=OneWay}" Padding="{x:Bind Padding, Mode=OneWay}">
+        <!-- Rows are a little taller than stock and highlight as a rounded rectangle, concentric with the 8 px covers inside. -->
+        <ListView.Resources>
+            <CornerRadius x:Key="ListViewItemCornerRadius">12</CornerRadius>
+        </ListView.Resources>
         <ListView.ItemContainerStyle>
-            <Style TargetType="ListViewItem">
+            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                <Setter Property="Padding" Value="8,4" />
-                <Setter Property="MinHeight" Value="56" />
+                <Setter Property="Padding" Value="8,4,12,4" />
+                <Setter Property="MinHeight" Value="60" />
             </Style>
         </ListView.ItemContainerStyle>
         <ListView.ItemTemplate>
@@ -71,7 +75,7 @@
                               Visibility="{x:Bind IsCurrent, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                     <!-- x:Phase: the cover is requested only once a row has stayed long enough to reach phase 2, so dragging
                          the scrollbar past hundreds of rows does not queue hundreds of downloads ahead of the rows you land on. -->
-                    <Border Grid.Column="1" Width="44" Height="44" CornerRadius="6" Background="{ThemeResource CloudieSurfaceElevatedBrush}">
+                    <Border Grid.Column="1" Width="44" Height="44" CornerRadius="8" Background="{ThemeResource CloudieSurfaceElevatedBrush}">
                         <Image Source="{x:Bind CoverUrl, Converter={StaticResource CoverUrl}, ConverterParameter=88}" Stretch="UniformToFill" x:Phase="2" />
                     </Border>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
@@ -79,7 +83,7 @@
                             <TextBlock Text="{x:Bind Name}" FontSize="14" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center"
                                        Visibility="{x:Bind Subtitle, Converter={StaticResource NullToVisibility}}" />
-                            <Border Background="{ThemeResource CloudieSurfaceElevatedBrush}" CornerRadius="4" Padding="4,0"
+                            <Border Background="{ThemeResource CloudieSurfaceElevatedBrush}" CornerRadius="6" Padding="5,0" VerticalAlignment="Center"
                                     Visibility="{x:Bind GrayReason, Converter={StaticResource NullToVisibility}}">
                                 <TextBlock Text="{x:Bind GrayReason}" FontSize="10" Foreground="{ThemeResource CloudieTextSecondaryBrush}" />
                             </Border>
@@ -105,10 +109,10 @@
         </ListView.ItemTemplate>
     </ListView>
 
-    <!-- 定位: floats over the list while the playing song's row is scrolled out of view (CanLocate pages only). -->
-    <Button x:Name="LocateButton" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,60,20"
+    <!-- 定位: a glass button that floats over the list, above the player, while the playing song's row is scrolled
+         out of view (CanLocate pages only). -->
+    <Button x:Name="LocateButton" Style="{StaticResource GlassButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,32,112"
             Width="44" Height="44" CornerRadius="22" Padding="0" Opacity="0" IsHitTestVisible="False"
-            Background="{ThemeResource CloudieSurfaceElevatedBrush}" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
             Translation="0,0,24" Click="Locate_Click"
             ToolTipService.ToolTip="定位到正在播放" AutomationProperties.Name="定位到正在播放">
         <Button.Shadow>

@@ -7,8 +7,10 @@
     xmlns:controls="using:Cloudie.App.Controls"
     NavigationCacheMode="Enabled">
 
-    <ScrollViewer Padding="32,16,32,24">
-        <StackPanel Spacing="8">
+    <!-- The scroller fills the window; PagePadding inside it keeps the content clear of the sidebar, the toolbar and
+         the player while it scrolls underneath them. -->
+    <ScrollViewer>
+        <StackPanel Spacing="8" Padding="{StaticResource PagePadding}">
             <TextBlock Text="{x:Bind ViewModel.Greeting, Mode=OneWay}" Style="{StaticResource PageTitleStyle}" />
             <ProgressBar IsIndeterminate="True" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
 

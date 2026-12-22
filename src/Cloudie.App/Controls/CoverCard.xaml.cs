@@ -35,7 +35,7 @@ public sealed partial class CoverCard : UserControl
         nameof(HostSize), typeof(double), typeof(CoverCard), new PropertyMetadata(158.0));
 
     public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(
-        nameof(CornerRadius), typeof(CornerRadius), typeof(CoverCard), new PropertyMetadata(new CornerRadius(12)));
+        nameof(CornerRadius), typeof(CornerRadius), typeof(CoverCard), new PropertyMetadata(new CornerRadius(14)));
 
     /// <summary>Lines the title may take before it is trimmed; playlist names get two.</summary>
     public static readonly DependencyProperty TitleLinesProperty = DependencyProperty.Register(

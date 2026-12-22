@@ -4,6 +4,7 @@ using Cloudie.Core.Netease.Models;
 using Cloudie.Core.Playback;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 
 namespace Cloudie.App.Controls;
@@ -86,6 +87,8 @@ public sealed partial class PlayerBar : UserControl, INotifyPropertyChanged
             Player.Seek(TimeSpan.FromSeconds(ProgressSlider.Value));
         }
     }
+
+    private void Queue_Click(object sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout(Island);
 
     /// <summary>The list exists only once the flyout is open, so the scroll waits for Opened.</summary>
     private void QueueFlyout_Opened(object sender, object e)

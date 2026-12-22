@@ -4,66 +4,143 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-        Palette: a quiet dark surface, white text, a single warm accent for the active lyric and play state.
+        The look follows Apple's Liquid Glass guidance, as far as WinUI can take it:
+
+        * two layers. Content (pages, covers, lists) is opaque and runs edge to edge; navigation and controls
+          (sidebar, toolbar items, player) float above it in glass, with content scrolling beneath them.
+        * glass is in-app acrylic with a low tint, so what is underneath keeps its colour, plus a rim that is
+          brighter towards the light (top left) and a shadow. Windows' "transparency effects" switch and battery
+          saver turn every one of these into its FallbackColor, which is the reduced-transparency look.
+        * glass is for that functional layer only, and never sits on glass: what is inside a glass surface is
+          plain icons and text.
+        * one tint (the gold of the icon), used sparingly: the primary action, the selected state, what is playing.
+        * shapes are capsules and generous rounded rectangles, nested ones concentric with what holds them.
+
+        This file holds what Cloudie defines for itself. The tint and the shapes of the *standard* controls are new
+        values for WinUI's own keys and live in Overrides.xaml, which has to be merged elsewhere (see its top).
+
         The brushes live inside each theme dictionary on purpose: a brush declared outside with a
         {ThemeResource} colour is one shared instance, resolved once, so controls could end up mixing
         light and dark values after a theme change.
     -->
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-            <Color x:Key="CloudieSurface">#FFF7F7F8</Color>
-            <Color x:Key="CloudieSurfaceElevated">#FFFFFFFF</Color>
-            <Color x:Key="CloudieSidebar">#FFEFEFF2</Color>
-            <Color x:Key="CloudieTextPrimary">#FF1C1C1E</Color>
-            <Color x:Key="CloudieTextSecondary">#99000000</Color>
-            <Color x:Key="CloudieAccent">#FFC98A2B</Color>
-            <SolidColorBrush x:Key="CloudieSurfaceBrush" Color="#FFF7F7F8" />
-            <SolidColorBrush x:Key="CloudieSurfaceElevatedBrush" Color="#FFFFFFFF" />
-            <SolidColorBrush x:Key="CloudieSidebarBrush" Color="#FFEFEFF2" />
-            <SolidColorBrush x:Key="CloudieTextPrimaryBrush" Color="#FF1C1C1E" />
-            <SolidColorBrush x:Key="CloudieTextSecondaryBrush" Color="#99000000" />
+            <SolidColorBrush x:Key="CloudieWindowBrush" Color="#FFF5F5F7" />
+            <SolidColorBrush x:Key="CloudieSurfaceBrush" Color="#FFF5F5F7" />
+            <SolidColorBrush x:Key="CloudieSurfaceElevatedBrush" Color="#0F000000" />
+            <SolidColorBrush x:Key="CloudieTextPrimaryBrush" Color="#FF1D1D1F" />
+            <SolidColorBrush x:Key="CloudieTextSecondaryBrush" Color="#A63C3C43" />
             <SolidColorBrush x:Key="CloudieAccentBrush" Color="#FFC98A2B" />
-            <AcrylicBrush x:Key="CloudieCompactBarBrush" TintColor="#FFF7F7F8" TintOpacity="0.7" FallbackColor="#F2F7F7F8" />
+            <SolidColorBrush x:Key="CloudieHairlineBrush" Color="#14000000" />
+
+            <!-- Glass: the panel material and a slightly denser one for single controls. -->
+            <AcrylicBrush x:Key="CloudieGlassBrush" TintColor="#FFFFFFFF" TintOpacity="0.25" TintLuminosityOpacity="0.72" FallbackColor="#F5FBFBFD" />
+            <AcrylicBrush x:Key="CloudieGlassControlBrush" TintColor="#FFFFFFFF" TintOpacity="0.3" TintLuminosityOpacity="0.8" FallbackColor="#FAFFFFFF" />
+            <LinearGradientBrush x:Key="CloudieGlassRimBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Offset="0" Color="#FFFFFFFF" />
+                <GradientStop Offset="0.4" Color="#8CFFFFFF" />
+                <GradientStop Offset="0.7" Color="#59FFFFFF" />
+                <GradientStop Offset="1" Color="#D9FFFFFF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CloudieGlassSheenBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#66FFFFFF" />
+                <GradientStop Offset="0.45" Color="#00FFFFFF" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="CloudieGlassHoverBrush" Color="#12000000" />
+            <SolidColorBrush x:Key="CloudieSelectionBrush" Color="#17000000" />
+            <SolidColorBrush x:Key="CloudieRowHoverBrush" Color="#0D000000" />
+            <SolidColorBrush x:Key="CloudieRowPressedBrush" Color="#08000000" />
+
+            <!-- Scroll edge effect: content dissolves into the window colour where it passes under the floating controls. -->
+            <LinearGradientBrush x:Key="CloudieTopEdgeBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#F5F5F5F7" />
+                <GradientStop Offset="0.5" Color="#C7F5F5F7" />
+                <GradientStop Offset="1" Color="#00F5F5F7" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CloudieBottomEdgeBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#00F5F5F7" />
+                <GradientStop Offset="0.6" Color="#B3F5F5F7" />
+                <GradientStop Offset="1" Color="#EBF5F5F7" />
+            </LinearGradientBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Default">
-            <Color x:Key="CloudieSurface">#FF121212</Color>
-            <Color x:Key="CloudieSurfaceElevated">#FF1C1C1E</Color>
-            <Color x:Key="CloudieSidebar">#FF171718</Color>
-            <Color x:Key="CloudieTextPrimary">#FFF5F5F5</Color>
-            <Color x:Key="CloudieTextSecondary">#99FFFFFF</Color>
-            <Color x:Key="CloudieAccent">#FFE9B872</Color>
-            <SolidColorBrush x:Key="CloudieSurfaceBrush" Color="#FF121212" />
-            <SolidColorBrush x:Key="CloudieSurfaceElevatedBrush" Color="#FF1C1C1E" />
-            <SolidColorBrush x:Key="CloudieSidebarBrush" Color="#FF171718" />
-            <SolidColorBrush x:Key="CloudieTextPrimaryBrush" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="CloudieTextSecondaryBrush" Color="#99FFFFFF" />
+            <SolidColorBrush x:Key="CloudieWindowBrush" Color="#FF111113" />
+            <SolidColorBrush x:Key="CloudieSurfaceBrush" Color="#FF111113" />
+            <SolidColorBrush x:Key="CloudieSurfaceElevatedBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="CloudieTextPrimaryBrush" Color="#FFF5F5F7" />
+            <SolidColorBrush x:Key="CloudieTextSecondaryBrush" Color="#99EBEBF5" />
             <SolidColorBrush x:Key="CloudieAccentBrush" Color="#FFE9B872" />
-            <AcrylicBrush x:Key="CloudieCompactBarBrush" TintColor="#FF121212" TintOpacity="0.7" FallbackColor="#F2121212" />
+            <SolidColorBrush x:Key="CloudieHairlineBrush" Color="#14FFFFFF" />
+
+            <AcrylicBrush x:Key="CloudieGlassBrush" TintColor="#FF202024" TintOpacity="0.12" TintLuminosityOpacity="0.62" FallbackColor="#F51C1C20" />
+            <AcrylicBrush x:Key="CloudieGlassControlBrush" TintColor="#FF303036" TintOpacity="0.12" TintLuminosityOpacity="0.6" FallbackColor="#FA2A2A2F" />
+            <LinearGradientBrush x:Key="CloudieGlassRimBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Offset="0" Color="#66FFFFFF" />
+                <GradientStop Offset="0.4" Color="#1AFFFFFF" />
+                <GradientStop Offset="0.7" Color="#0FFFFFFF" />
+                <GradientStop Offset="1" Color="#38FFFFFF" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CloudieGlassSheenBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#14FFFFFF" />
+                <GradientStop Offset="0.45" Color="#00FFFFFF" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="CloudieGlassHoverBrush" Color="#1FFFFFFF" />
+            <SolidColorBrush x:Key="CloudieSelectionBrush" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="CloudieRowHoverBrush" Color="#12FFFFFF" />
+            <SolidColorBrush x:Key="CloudieRowPressedBrush" Color="#0AFFFFFF" />
+
+            <LinearGradientBrush x:Key="CloudieTopEdgeBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#F5111113" />
+                <GradientStop Offset="0.5" Color="#C7111113" />
+                <GradientStop Offset="1" Color="#00111113" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CloudieBottomEdgeBrush" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#00111113" />
+                <GradientStop Offset="0.6" Color="#B3111113" />
+                <GradientStop Offset="1" Color="#EB111113" />
+            </LinearGradientBrush>
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="CloudieWindowBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CloudieSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CloudieSurfaceElevatedBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="CloudieSidebarBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CloudieTextPrimaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="CloudieTextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="CloudieAccentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="CloudieCompactBarBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CloudieHairlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CloudieGlassBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CloudieGlassControlBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CloudieGlassRimBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CloudieGlassSheenBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="CloudieGlassHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CloudieSelectionBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CloudieRowHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CloudieRowPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CloudieTopEdgeBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="CloudieBottomEdgeBrush" Color="Transparent" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
-    <CornerRadius x:Key="CoverCornerRadius">8</CornerRadius>
-    <CornerRadius x:Key="CardCornerRadius">12</CornerRadius>
+    <CornerRadius x:Key="CardCornerRadius">14</CornerRadius>
+
+    <!--
+        Where the floating layer sits (MainWindow.xaml), and the room pages leave for it. Content scrolls under the
+        sidebar, the toolbar and the player, so these are paddings *inside* each page's scroller, never margins
+        around it: 8 + 240 (sidebar) + 8, then a 32 gutter; the 48 toolbar strip; the player (76) with its 12 inset.
+    -->
+    <x:Double x:Key="SidebarWidth">240</x:Double>
+    <Thickness x:Key="PagePadding">288,64,32,116</Thickness>
 
     <Style x:Key="PageTitleStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="28" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Margin" Value="0,0,0,12" />
     </Style>
 
     <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontSize" Value="20" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Margin" Value="0,8,0,12" />
+        <Setter Property="Margin" Value="0,12,0,12" />
     </Style>
 
     <Style x:Key="SecondaryTextStyle" TargetType="TextBlock">
@@ -72,13 +149,143 @@
         <Setter Property="TextTrimming" Value="CharacterEllipsis" />
     </Style>
 
+    <!-- A glass surface: sidebar, player, anything that floats over content. Give it a Translation with some z and a ThemeShadow. -->
+    <Style x:Key="GlassPanelStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CloudieGlassBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CloudieGlassRimBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BackgroundSizing" Value="InnerBorderEdge" />
+        <Setter Property="CornerRadius" Value="20" />
+    </Style>
+
+    <!--
+        A control made of glass, for the few that float over content on their own (toolbar buttons, the actions on a
+        page header, 定位). It brightens under the pointer and gives a little when pressed. A capsule by default; set
+        Width = Height for a round one.
+    -->
+    <Style x:Key="GlassButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource CloudieGlassControlBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CloudieGlassRimBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{ThemeResource CloudieTextPrimaryBrush}" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="MinWidth" Value="36" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontFamily" Value="{ThemeResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="{ThemeResource ControlContentThemeFontSize}" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="-3" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5" Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                          CornerRadius="{TemplateBinding CornerRadius}" BackgroundSizing="InnerBorderEdge">
+                        <Grid.RenderTransform>
+                            <ScaleTransform x:Name="RootScale" />
+                        </Grid.RenderTransform>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualStateGroup.Transitions>
+                                    <VisualTransition GeneratedDuration="0:0:0.15" />
+                                </VisualStateGroup.Transitions>
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="Glow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.08" />
+                                        <DoubleAnimation Storyboard.TargetName="RootScale" Storyboard.TargetProperty="ScaleX" To="0.94" Duration="0:0:0.1" />
+                                        <DoubleAnimation Storyboard.TargetName="RootScale" Storyboard.TargetProperty="ScaleY" To="0.94" Duration="0:0:0.1" />
+                                    </Storyboard>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ContentPresenter" Storyboard.TargetProperty="Opacity" To="0.35" Duration="0" />
+                                    </Storyboard>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Glow" Background="{ThemeResource CloudieGlassHoverBrush}" Opacity="0" />
+                        <ContentPresenter x:Name="ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          ContentTransitions="{TemplateBinding ContentTransitions}" Foreground="{TemplateBinding Foreground}"
+                                          Padding="{TemplateBinding Padding}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" AutomationProperties.AccessibilityView="Raw" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- The one tinted button of a view (播放全部, 开始收听). -->
+    <Style x:Key="ProminentButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Padding" Value="18,0" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- An icon inside a glass surface or on a row: no fill of its own until the pointer is over it. -->
     <Style x:Key="PlayerIconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Width" Value="40" />
-        <Setter Property="Height" Value="40" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="CornerRadius" Value="18" />
+    </Style>
+
+    <!-- A CheckBox takes its box's corners from the control radius (Overrides.xaml); at 16 that would be a circle, which reads as a radio button. -->
+    <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <!--
+        Sidebar rows: a rounded highlight for the selected destination and no accent bar. Section headers are rows
+        too (disabled by the window, so they take neither pointer nor focus); DisabledOpacity 1 keeps them legible.
+    -->
+    <Style x:Key="SidebarItemStyle" TargetType="ListViewItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource CloudieTextPrimaryBrush}" />
+        <Setter Property="TabNavigation" Value="Local" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <ListViewItemPresenter x:Name="Root" ContentTransitions="{TemplateBinding ContentTransitions}"
+                                           Control.IsTemplateFocusTarget="True" FocusVisualMargin="{TemplateBinding FocusVisualMargin}"
+                                           SelectionCheckMarkVisualEnabled="False" SelectionIndicatorVisualEnabled="False"
+                                           PointerOverBackground="{ThemeResource CloudieRowHoverBrush}"
+                                           PressedBackground="{ThemeResource CloudieRowPressedBrush}"
+                                           SelectedBackground="{ThemeResource CloudieSelectionBrush}"
+                                           SelectedPointerOverBackground="{ThemeResource CloudieSelectionBrush}"
+                                           SelectedPressedBackground="{ThemeResource CloudieRowHoverBrush}"
+                                           SelectedDisabledBackground="Transparent"
+                                           PointerOverForeground="{ThemeResource CloudieTextPrimaryBrush}"
+                                           SelectedForeground="{ThemeResource CloudieTextPrimaryBrush}"
+                                           DisabledOpacity="1"
+                                           ContentMargin="{TemplateBinding Padding}"
+                                           HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           CornerRadius="10" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!-- Card grids: the item container draws no highlight; the CoverCard inside shows its own hover state. -->

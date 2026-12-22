@@ -6,8 +6,9 @@
     xmlns:controls="using:Cloudie.App.Controls"
     xmlns:models="using:Cloudie.Core.Netease.Models">
 
-    <ScrollViewer Padding="32,16,32,24">
-        <StackPanel Spacing="8">
+    <!-- As on the home page: the scroller fills the window and the padding sits inside it. -->
+    <ScrollViewer>
+        <StackPanel Spacing="8" Padding="{StaticResource PagePadding}">
             <TextBlock Style="{StaticResource PageTitleStyle}">
                 <Run Text="搜索" /><Run Text="“" /><Run Text="{x:Bind ViewModel.Query, Mode=OneWay}" /><Run Text="”" />
             </TextBlock>

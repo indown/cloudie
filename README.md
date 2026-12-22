@@ -8,16 +8,17 @@
 
 ## 功能（初版）
 
+- 界面按 Apple 的 [Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/liquid-glass) 设计规范来做：内容铺满整个窗口，侧边栏、顶部的返回与搜索、播放条是浮在内容之上的一层玻璃，内容从它们下面滚过并在边缘淡出；控件是胶囊和大圆角，整个应用只用一个强调色（图标的金色）；背景带一点当前封面的颜色。Windows 关掉"透明效果"或开着省电模式时，玻璃自动换成不透明的底色
 - 扫码登录，账号歌单、每日推荐、推荐歌单、排行榜
 - 歌单 / 专辑 / 歌手页，搜索（歌曲、专辑、歌手、歌单）
 - 播放队列、随机 / 循环、系统媒体控制（SMTC）
 - 逐行同步歌词（解析 yrc 逐字时间轴，供后续卡拉 OK 高亮）、翻译
-- 沉浸播放页：封面取色渐变背景，封面在左、歌词在右
+- 沉浸播放页：铺满整个窗口，背景是虚化的封面（封面取色的渐变打底），封面在左、歌词在右
 - 灰色歌曲解锁：pyncmd（网易原始文件）+ 多个 Navidrome / Subsonic 自建曲库（按列表顺序逐台查找），歌名精确匹配并以歌手或时长校验
 - 海外解锁：向网易接口附带国内 `X-Real-IP`，海外账号可直接播放锁区歌曲
 - 设置：音质、主题、解锁开关与音源、Navidrome 服务器列表、歌曲缓存
 - 听歌记录同步：播放结束后上报网易云（可关），计入听歌排行并影响每日推荐
-- 标题栏搜索联想；头像菜单扫码登录 / 退出；歌手页专辑列表，歌曲右键"查看歌手 / 查看专辑"
+- 顶部搜索联想；侧边栏底部的账号菜单扫码登录 / 退出；歌手页专辑列表，歌曲右键"查看歌手 / 查看专辑"
 - 快捷键：空格 播放/暂停，Ctrl+← / Ctrl+→ 上一首/下一首，Ctrl+L 歌词页，Ctrl+F 搜索，Esc 收起歌词页
 - 启动时检查 GitHub Releases 的新版本（可关），设置页可手动检查；版本号由 CI 从 tag 写入
 - 私人 FM：登录后侧边栏入口，不喜欢直接丢掉，队列快放完时自动续上
@@ -80,7 +81,8 @@ GitHub Actions 会在每次推送后编译 x64 与 ARM64 的 zip（Actions 页�
 
 Cloudie 以 [MIT](LICENSE) 发布。代码为独立实现，没有包含下列项目的代码；它们是设计与资料上的参照，在此致谢：
 
-- [Kumone](https://github.com/missuo/kumone)（LGPL-3.0）：功能范围与界面风格的参照
+- [Kumone](https://github.com/missuo/kumone)（LGPL-3.0）：功能范围的参照
+- Apple 的 [Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/liquid-glass) 与 [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) 文档：界面设计的规范（用 WinUI 自己的材质与控件实现，并非 Apple 的组件）
 - [UnblockNeteaseMusic/server](https://github.com/UnblockNeteaseMusic/server)（LGPL-3.0）：灰歌音源与匹配思路；pyncmd 指 [GD Studio 音乐 API](https://music-api.gdstudio.xyz/) 这一公开接口
 - [NeteaseCloudMusicApi](https://github.com/Binaryify/NeteaseCloudMusicApi)（MIT）：网易接口与加密方式的资料
 - [YesPlayMusic](https://github.com/qier222/YesPlayMusic)（MIT）：歌曲可播放性的判断规则

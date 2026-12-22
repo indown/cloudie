@@ -6,7 +6,9 @@
     xmlns:toolkit="using:CommunityToolkit.WinUI.Controls"
     xmlns:vm="using:Cloudie.App.ViewModels">
 
-    <ScrollViewer Padding="32,16,32,24">
+    <!-- As on the home page: the scroller fills the window and the padding sits inside it. -->
+    <ScrollViewer>
+        <Grid Padding="{StaticResource PagePadding}">
         <StackPanel Spacing="12" MaxWidth="900" HorizontalAlignment="Left">
             <TextBlock Text="设置" Style="{StaticResource PageTitleStyle}" />
 
@@ -160,5 +162,6 @@
             </toolkit:SettingsCard>
             <TextBlock Text="仅供学习交流，音乐版权归网易云音乐及各音源平台所有" Style="{StaticResource SecondaryTextStyle}" Margin="0,4,0,0" />
         </StackPanel>
+        </Grid>
     </ScrollViewer>
 </Page>

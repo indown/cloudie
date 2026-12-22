@@ -51,6 +51,22 @@
   after pyncmd; the player bar, the cache and the log name the server a song came from ("Navidrome · 家里"). The
   single server of earlier versions is carried over; 133 unit tests.
 
+### Changed
+
+- App: the interface is redone after Apple's Liquid Glass guidance. Content fills the whole window and the
+  controls float over it as glass: a sidebar panel (a `ListView` now, with the account and settings at its foot),
+  a round back button and a search capsule in the caption strip, and the player as an island at the bottom, with
+  pages scrolling underneath all of them and fading out at the edges (the scroll edge effect). Glass is in-app
+  acrylic with a low tint, a rim lit from the top left and a shadow; with Windows' transparency effects off it is
+  its opaque fallback colour. Controls are capsules and generous rounded rectangles, nested shapes concentric;
+  the whole app uses one tint, the gold of the icon, instead of the Windows accent colour beside it. The window
+  backdrop carries a faint glow in the colour of the playing cover, a list page washes its header in the colour of
+  its own cover, and an artist's album strip scrolls under the sidebar. Once a list's header has scrolled away
+  its name and a play button move into the toolbar (this replaces the 紧凑栏 that used to cover the first rows).
+- App: the now-playing page covers the whole window, over the cover itself, enlarged and out of focus; lyrics run
+  from behind the player to the top edge. It rises and sinks instead of appearing, and the player glides to the
+  middle of the window while it is up. Notices are glass capsules above the player.
+
 ### Fixed
 
 - App: 测试连接 for a Navidrome server asks `search3` instead of `ping.view`; a reverse proxy that only passes the
