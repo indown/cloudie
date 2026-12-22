@@ -34,7 +34,7 @@ public sealed partial class SubsonicServerDialog : ContentDialog
     public static async Task<SubsonicServer?> PromptAsync(XamlRoot root, SubsonicServer? existing = null)
     {
         var dialog = new SubsonicServerDialog(existing) { XamlRoot = root };
-        return await dialog.ShowAsync() == ContentDialogResult.Primary ? dialog.Result : null;
+        return await dialog.ShowThemedAsync() == ContentDialogResult.Primary ? dialog.Result : null;
     }
 
     private SubsonicServer Draft => new(_id, NameField.Text.Trim(), UrlField.Text.Trim(), UserField.Text.Trim(), PasswordField.Password, _enabled);

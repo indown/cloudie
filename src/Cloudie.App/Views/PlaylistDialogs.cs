@@ -21,7 +21,7 @@ public static class PlaylistDialogs
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = root
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return null;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return null;
         var text = name.Text.Trim();
         if (text.Length == 0) return null;
         try
@@ -50,7 +50,7 @@ public static class PlaylistDialogs
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = root
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return null;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return null;
         var text = name.Text.Trim();
         if (text.Length == 0 || text == currentName) return null;
         try
@@ -77,7 +77,7 @@ public static class PlaylistDialogs
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = root
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return false;
+        if (await dialog.ShowThemedAsync() != ContentDialogResult.Primary) return false;
         try
         {
             await App.Services.Account.DeletePlaylistAsync(playlistId);

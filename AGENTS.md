@@ -57,6 +57,10 @@ Notes for anyone (human or agent) continuing this code base.
 - The now-playing page covers the whole window (toolbar and sidebar included) and is dark in either theme; while it
   is up the player moves to the middle of the window and takes the dark theme too, and the caption buttons are
   painted light.
+- Dialogs: show them with `ShowThemedAsync` (a `ContentDialog` is not a child of the window content and would follow
+  the Windows theme instead of the app's), and give a class *derived* from `ContentDialog` an explicit
+  `Style="{StaticResource DefaultContentDialogStyle}"` (WinUI's implicit style does not match subclasses; they
+  fall back to the old square template).
 
 ## Facts worth knowing
 

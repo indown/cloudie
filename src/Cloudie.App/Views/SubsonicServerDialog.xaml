@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Style: a class derived from ContentDialog is not matched by WinUI's implicit ContentDialog style and would fall back to the
+     old system template (square corners and buttons, a white veil over the app). -->
 <ContentDialog
     x:Class="Cloudie.App.Views.SubsonicServerDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Style="{StaticResource DefaultContentDialogStyle}"
     Title="添加 Navidrome 服务器"
     PrimaryButtonText="保存"
     CloseButtonText="取消"

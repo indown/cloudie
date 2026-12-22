@@ -18,7 +18,7 @@ public sealed partial class SettingsPage : Page
     private async void Login_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new LoginDialog { XamlRoot = XamlRoot };
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
         ViewModel.Refresh();
     }
 
@@ -41,7 +41,7 @@ public sealed partial class SettingsPage : Page
     {
         var dialog = LoginDialog.ForSourceAccount();
         dialog.XamlRoot = XamlRoot;
-        await dialog.ShowAsync();
+        await dialog.ShowThemedAsync();
         ViewModel.RefreshSourceAccount();
     }
 }

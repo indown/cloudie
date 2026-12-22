@@ -680,7 +680,7 @@ public sealed partial class MainWindow : Window
         if (Content?.XamlRoot is not { } root) return;
         try
         {
-            await new LoginDialog { XamlRoot = root }.ShowAsync();
+            await new LoginDialog { XamlRoot = root }.ShowThemedAsync();
         }
         catch (Exception error)
         {
