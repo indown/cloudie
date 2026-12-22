@@ -63,6 +63,8 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
             Raise(nameof(LikeGlyph));
             Raise(nameof(LikeBrush));
         };
+        // The song restored at start-up was set before this view existed.
+        Recolour();
     }
 
     public IReadOnlyList<LyricLine> Lines => Player.Lyrics.Lines;
