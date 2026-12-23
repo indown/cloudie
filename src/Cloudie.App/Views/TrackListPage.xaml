@@ -42,7 +42,15 @@
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Spacing="6">
                             <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" FontSize="32" FontWeight="Bold" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{x:Bind ViewModel.Subtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" FontSize="14" />
+                            <!-- An album names its artists first, each a way to the artist's page; then, or alone, the plain subtitle. -->
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <controls:LinkText Links="{x:Bind ViewModel.SubtitleLinks, Mode=OneWay}" TextStyle="{StaticResource SecondaryTextStyle}" FontSize="14" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SubtitleText, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" FontSize="14" />
+                            </Grid>
                             <TextBlock Text="{x:Bind ViewModel.Description, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" MaxLines="3" />
                             <TextBlock Text="{x:Bind ViewModel.Summary, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" />
                             <!-- One tinted action; the rest are glass, which here sits on the header's colour. -->

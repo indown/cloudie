@@ -332,6 +332,23 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigate(pageType, parameter);
     }
 
+    /// <summary>
+    /// Opens a list page for a name clicked anywhere in the window: an artist or an album in a song row, in the
+    /// player, on the now-playing page (which gives way first). Asking for the page that is already there changes
+    /// nothing, so an artist's name on the artist's own page does not put a second copy on the back stack.
+    /// </summary>
+    public void Open(TrackListRequest request)
+    {
+        ViewModel.Player.ShowNowPlaying = false;
+        if (!Shows(request)) ContentFrame.Navigate(typeof(TrackListPage), request);
+    }
+
+    /// <summary>True while that list is the page in view: a link to it would lead nowhere.</summary>
+    public bool IsShowing(TrackListRequest request) => !ViewModel.Player.ShowNowPlaying && Shows(request);
+
+    private bool Shows(TrackListRequest request) =>
+        ContentFrame.Content is TrackListPage { ViewModel.Request: { } shown } && shown.Kind == request.Kind && shown.Id == request.Id;
+
     private void NavList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_suppressNavigation) return;

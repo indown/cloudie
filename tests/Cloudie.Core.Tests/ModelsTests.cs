@@ -82,6 +82,19 @@ public class ModelsTests
     }
 
     [Fact]
+    public void An_album_is_credited_to_its_artists_list_or_else_to_its_single_artist()
+    {
+        var both = NeteaseClient.Decode<AlbumSummary>(
+            """{"id":1,"name":"合辑","artist":{"id":2,"name":"群星"},"artists":[{"id":3,"name":"张学友"},{"id":4,"name":"陈慧娴"}]}""");
+        Assert.Equal([3L, 4L], both.Credits.Select(static a => a.Id));
+
+        var single = NeteaseClient.Decode<AlbumSummary>("""{"id":1,"name":"专辑","artist":{"id":2,"name":"五月天"},"artists":[]}""");
+        Assert.Equal("五月天", single.Credits.Single().Name);
+
+        Assert.Empty(NeteaseClient.Decode<AlbumSummary>("""{"id":1,"name":"无名"}""").Credits);
+    }
+
+    [Fact]
     public void Audio_quality_levels_map_both_ways()
     {
         Assert.Equal("lossless", AudioQuality.Lossless.ToLevel());

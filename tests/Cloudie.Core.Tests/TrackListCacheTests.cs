@@ -25,7 +25,8 @@ public sealed class TrackListCacheTests : IDisposable
             [new TrackPrivilege { Id = ids.FirstOrDefault(), Fee = 8, Pl = 320000, St = 0 }],
             new DateTimeOffset(2026, 10, 25, 11, 0, 0, TimeSpan.Zero),
             TrackUpdateTime: 1761390000000, TrackCount: ids.Length, SpecialType: 5, Subscribed: false,
-            Albums: [new AlbumSummary { Id = 9, Name = "少年" }], CountLabel: "热门");
+            Albums: [new AlbumSummary { Id = 9, Name = "少年" }], CountLabel: "热门",
+            Artists: [new ArtistRef { Id = 5, Name = "周华健" }, new ArtistRef { Id = 6, Name = "李宗盛" }]);
 
     private TrackListCache Cache(int maxFiles = 40, int memorySize = 8) => new(_dir, maxFiles, memorySize, () => _now);
 
@@ -49,7 +50,23 @@ public sealed class TrackListCacheTests : IDisposable
         Assert.Equal(5, loaded.SpecialType);
         Assert.Equal("少年", loaded.Albums![0].Name);
         Assert.Equal("热门", loaded.CountLabel);
+        Assert.Equal([(5L, "周华健"), (6L, "李宗盛")], loaded.Artists!.Select(static a => (a.Id, a.Name)));
         Assert.Equal(new DateTimeOffset(2026, 10, 25, 11, 0, 0, TimeSpan.Zero), loaded.SavedAt);
+    }
+
+    [Fact]
+    public void A_list_saved_before_artists_were_kept_still_loads()
+    {
+        // What an album's file looked like until artists were stored: the names only, inside the subtitle.
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(Path.Combine(_dir, "album-7.json"),
+            """{"Key":"album-7","Title":"少年","Subtitle":"周华健 · 1998","Tracks":[],"SavedAt":"2026-10-25T11:00:00+00:00"}""");
+
+        var loaded = Cache().TryGet("album-7");
+
+        Assert.NotNull(loaded);
+        Assert.Equal("周华健 · 1998", loaded.Subtitle);
+        Assert.Null(loaded.Artists);
     }
 
     [Fact]

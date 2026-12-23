@@ -24,6 +24,10 @@ public sealed partial class CoverCard : UserControl
     public static readonly DependencyProperty SubtitleProperty = DependencyProperty.Register(
         nameof(Subtitle), typeof(string), typeof(CoverCard), new PropertyMetadata(null));
 
+    /// <summary>The subtitle as names that open their pages (the artists of a song or an album), for a card that has no plain <see cref="Subtitle"/>.</summary>
+    public static readonly DependencyProperty SubtitleLinksProperty = DependencyProperty.Register(
+        nameof(SubtitleLinks), typeof(IReadOnlyList<TextLink>), typeof(CoverCard), new PropertyMetadata(null, (d, _) => ((CoverCard)d).ShowSubtitle()));
+
     /// <summary>Short text in the cover's corner, such as a play count; hidden when null.</summary>
     public static readonly DependencyProperty BadgeProperty = DependencyProperty.Register(
         nameof(Badge), typeof(string), typeof(CoverCard), new PropertyMetadata(null));
@@ -61,6 +65,7 @@ public sealed partial class CoverCard : UserControl
     public string? ImageUrl { get => (string?)GetValue(ImageUrlProperty); set => SetValue(ImageUrlProperty, value); }
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public string? Subtitle { get => (string?)GetValue(SubtitleProperty); set => SetValue(SubtitleProperty, value); }
+    public IReadOnlyList<TextLink>? SubtitleLinks { get => (IReadOnlyList<TextLink>?)GetValue(SubtitleLinksProperty); set => SetValue(SubtitleLinksProperty, value); }
     public string? Badge { get => (string?)GetValue(BadgeProperty); set => SetValue(BadgeProperty, value); }
     public double Size { get => (double)GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
     public double HostSize { get => (double)GetValue(HostSizeProperty); private set => SetValue(HostSizeProperty, value); }
@@ -69,6 +74,10 @@ public sealed partial class CoverCard : UserControl
     public TextAlignment TitleAlignment { get => (TextAlignment)GetValue(TitleAlignmentProperty); set => SetValue(TitleAlignmentProperty, value); }
     public bool ShowPlayHint { get => (bool)GetValue(ShowPlayHintProperty); set => SetValue(ShowPlayHintProperty, value); }
     public ImageSource? ImageSource { get => (ImageSource?)GetValue(ImageSourceProperty); private set => SetValue(ImageSourceProperty, value); }
+
+    /// <summary>The line of names is there only when it has any; a card is given either these or a plain subtitle, which hides itself when empty.</summary>
+    private void ShowSubtitle() =>
+        SubtitleLinkLine.Visibility = SubtitleLinks is { Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
 
     private void OnSizeChanged()
     {

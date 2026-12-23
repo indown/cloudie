@@ -51,6 +51,14 @@
   after pyncmd; the player bar, the cache and the log name the server a song came from ("Navidrome · 家里"). The
   single server of earlier versions is carried over; 133 unit tests.
 
+- App: the names of artists and albums lead to their pages wherever they appear: every artist and the album in
+  a song row (playlist, album, artist, daily and search pages), the artists under a song or album card on the home
+  and search pages, the artists in the player, artists and album on the now-playing and FM pages, the artists in
+  an album's header. A name is underlined under the pointer and opens its page on a click, without the row, the
+  card or the player's song button reacting as well; on the page it would lead to it stays plain text. Core keeps
+  an album's artists with their ids in its cached list (`CachedTrackList.Artists`, `AlbumSummary.Credits`); 152
+  unit tests.
+
 ### Changed
 
 - App: the interface is redone after Apple's Liquid Glass guidance. Content fills the whole window and the

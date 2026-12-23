@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Cloudie.App.Controls;
 using Cloudie.App.Services;
 using Cloudie.Core.Library;
 using Cloudie.Core.Netease;
@@ -33,10 +34,13 @@ public sealed partial class TrackRow(Track track, TrackPlayability playability, 
     public int Number { get; } = number;
     public string Name => Track.Name;
     public string? Subtitle => Track.Subtitle;
-    public string Artists => Track.ArtistNames;
-    public string Album => Track.Album.Name;
     public string? CoverUrl => Track.Album.PicUrl;
     public TimeSpan Duration => Track.Duration;
+    private IReadOnlyList<TextLink>? _artistLinks;
+    private IReadOnlyList<TextLink>? _albumLinks;
+    /// <summary>The artists as names that open their pages. Built when a row first shows them: most rows of a long list never do.</summary>
+    public IReadOnlyList<TextLink> ArtistLinks => _artistLinks ??= TextLink.ForArtists(Track);
+    public IReadOnlyList<TextLink> AlbumLinks => _albumLinks ??= TextLink.ForAlbum(Track);
     public TrackPlayability Playability { get; } = playability;
     public bool IsGray => Playability is not TrackPlayability.Playable;
     public string? GrayReason => Playability.Reason();
@@ -65,7 +69,11 @@ public sealed partial class TrackListViewModel : ObservableObject
     public ObservableCollection<AlbumSummary> Albums { get; } = [];
 
     [ObservableProperty] public partial string Title { get; private set; } = string.Empty;
-    [ObservableProperty] public partial string? Subtitle { get; private set; }
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(SubtitleText))] public partial string? Subtitle { get; private set; }
+    /// <summary>An album's artists, each leading to the artist's page; empty for every other kind of list.</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(SubtitleText))] public partial IReadOnlyList<TextLink> SubtitleLinks { get; private set; } = [];
+    /// <summary>What the subtitle line says after the links (an album's year), or all of it when there are none.</summary>
+    public string? SubtitleText => SubtitleLinks.Count > 0 && Subtitle is { Length: > 0 } ? " · " + Subtitle : Subtitle;
     [ObservableProperty] public partial string? Description { get; private set; }
     [ObservableProperty] public partial string? CoverUrl { get; private set; }
     [ObservableProperty] public partial bool IsLoading { get; private set; }
@@ -82,6 +90,8 @@ public sealed partial class TrackListViewModel : ObservableObject
     /// <summary>One of the account's own playlists other than "我喜欢的音乐": it can be renamed or deleted.</summary>
     [ObservableProperty] public partial bool CanEditPlaylist { get; private set; }
     public long PlaylistId => _playlistId;
+    /// <summary>What the page was asked to show; null until it has been asked.</summary>
+    public TrackListRequest? Request => _request;
     public string SubscribeLabel => IsSubscribed ? "已收藏" : "收藏歌单";
     public string SubscribeGlyph => IsSubscribed ? "" : "";
     private long _playlistId;
@@ -165,6 +175,7 @@ public sealed partial class TrackListViewModel : ObservableObject
     {
         Title = request.Title ?? string.Empty;
         Subtitle = null;
+        SubtitleLinks = [];
         Description = null;
         CoverUrl = null;
         Albums.Clear();
@@ -184,6 +195,7 @@ public sealed partial class TrackListViewModel : ObservableObject
     {
         Title = list.Title;
         Subtitle = list.Subtitle;
+        SubtitleLinks = TextLink.ForCredits(list.Artists);
         Description = list.Description;
         CoverUrl = list.CoverUrl;
         Albums.Clear();
@@ -269,9 +281,13 @@ public sealed partial class TrackListViewModel : ObservableObject
     {
         var response = await _api.GetAlbumAsync(id);
         var album = response.Album;
+        // The artists go along with their ids, as links; the subtitle is what follows them. An album NetEase names
+        // no artist for keeps the plain line.
+        var credits = album?.Credits ?? [];
+        var year = album?.PublishDate?.Year.ToString();
         return new CachedTrackList(CachedTrackList.AlbumKey(id), album?.Name ?? Title,
-            album is not null ? $"{album.ArtistName} · {album.PublishDate?.Year.ToString() ?? ""}" : null,
-            album?.Description, album?.PicUrl, response.Songs, null, DateTimeOffset.UtcNow);
+            credits.Count > 0 ? year : album is not null ? $"{album.ArtistName} · {year ?? ""}" : null,
+            album?.Description, album?.PicUrl, response.Songs, null, DateTimeOffset.UtcNow, Artists: credits.Count > 0 ? credits : null);
     }
 
     private async Task<CachedTrackList> FetchArtistAsync(long id)

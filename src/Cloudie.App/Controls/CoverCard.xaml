@@ -3,6 +3,7 @@
     x:Class="Cloudie.App.Controls.CoverCard"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Cloudie.App.Controls"
     HorizontalAlignment="Left"
     PointerEntered="OnPointerEntered" PointerExited="OnPointerExited"
     PointerPressed="OnPointerPressed" PointerReleased="OnPointerReleased"
@@ -42,5 +43,8 @@
         <TextBlock Text="{x:Bind Subtitle, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" Margin="4,2,4,0"
                    TextAlignment="{x:Bind TitleAlignment, Mode=OneWay}"
                    Visibility="{x:Bind Subtitle, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
+        <!-- Where the subtitle is the artists (a song, an album), each name leads to the artist instead of doing what the card does. -->
+        <local:LinkText x:Name="SubtitleLinkLine" Links="{x:Bind SubtitleLinks, Mode=OneWay}" TextStyle="{StaticResource SecondaryTextStyle}"
+                        Margin="4,2,4,0" HorizontalAlignment="Left" Visibility="Collapsed" />
     </StackPanel>
 </UserControl>

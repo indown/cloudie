@@ -61,6 +61,16 @@ Notes for anyone (human or agent) continuing this code base.
   are `QueueItemStyle` (Theme.xaml): a rounded highlight like the sidebar's, and the tint on the name of the song
   that is playing. A cover anywhere carries a 1 px `CloudieCoverRimBrush` hairline over its edge, or a white
   cover has no outline on a light surface.
+- An artist's or an album's name is a way to its page wherever it stands: in a song row, under a card, in the
+  player, on the now-playing and FM pages, in an album's header. `LinkText` draws such a line from `TextLink`s
+  (`TextLink.ForArtists`, `ForAlbum`, `ForCredits`): TextBlocks rather than buttons, since a list row carries two
+  of them, underlined and with a hand under the pointer. A name takes the press itself, so the row, the card or
+  the button around it does not answer the click as well. `MainWindow.Open` is the one way in for all of them
+  (and for 查看歌手 / 查看专辑 in the row menu): it closes the now-playing page and ignores a request for the page
+  already showing, which is also why such a name stays plain text there. The queue's rows are not linked (a click
+  plays the row). `LinkText` is a `LinePanel`, which is what a line of several elements should be instead of a
+  horizontal StackPanel: that one offers every child endless width, so a long song name never trimmed and was cut
+  off mid-letter.
 - The top 48 px (`TitleStrip`) are the window's caption: Windows takes every click there whatever XAML draws on top.
   Controls in that strip work only because `MainWindow.UpdateTitleBarRegions` hands their rectangles back as
   passthrough regions: a new control up there has to be added to `TitleBarControls`. Pages lend the window two

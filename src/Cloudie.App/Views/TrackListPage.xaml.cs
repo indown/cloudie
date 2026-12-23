@@ -38,7 +38,7 @@ public sealed partial class TrackListPage : Page
         List.LikeRequested += row => ViewModel.ToggleLikeCommand.Execute(row);
         List.RemoveRequested += row => ViewModel.RemoveRowCommand.Execute(row);
         List.HeartModeRequested += row => ViewModel.StartHeartModeFromCommand.Execute(row);
-        List.NavigateRequested += request => Frame.Navigate(typeof(TrackListPage), request);
+        List.NavigateRequested += request => App.MainWindow?.Open(request);
         // handledEventsToo: the strip's own ScrollViewer has already marked the wheel handled by the time it gets here.
         Albums.AddHandler(PointerWheelChangedEvent, new PointerEventHandler(Albums_PointerWheelChanged), handledEventsToo: true);
         // The title counts as gone when the block it sits in has passed under the toolbar.

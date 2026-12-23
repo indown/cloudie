@@ -80,6 +80,8 @@ public sealed class AlbumSummary
     [JsonPropertyName("company")] public string? Company { get; init; }
 
     [JsonIgnore] public string ArtistName => Artist?.Name ?? Artists?.FirstOrDefault()?.Name ?? string.Empty;
+    /// <summary>Everyone the album is credited to: the <c>artists</c> list where NetEase sends one, otherwise the single <c>artist</c>.</summary>
+    [JsonIgnore] public IReadOnlyList<ArtistRef> Credits => Artists is { Count: > 0 } ? Artists : Artist is not null ? [Artist] : [];
     [JsonIgnore] public DateTimeOffset? PublishDate => PublishTime > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(PublishTime) : null;
     [JsonIgnore] public string PublishYear => PublishDate?.Year.ToString() ?? string.Empty;
 }

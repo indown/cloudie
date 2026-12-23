@@ -24,7 +24,8 @@
                           ItemContainerStyle="{StaticResource CardItemStyle}" Margin="-4,0,0,0">
                     <GridView.ItemTemplate>
                         <DataTemplate x:DataType="models:Track">
-                            <controls:CoverCard ImageUrl="{x:Bind Album.PicUrl}" Title="{x:Bind Name}" Subtitle="{x:Bind ArtistNames}" />
+                            <!-- The card plays the day's songs from this one; the names under it lead to the artists. -->
+                            <controls:CoverCard ImageUrl="{x:Bind Album.PicUrl}" Title="{x:Bind Name}" SubtitleLinks="{x:Bind controls:TextLink.ForCredits(Artists)}" />
                         </DataTemplate>
                     </GridView.ItemTemplate>
                 </GridView>

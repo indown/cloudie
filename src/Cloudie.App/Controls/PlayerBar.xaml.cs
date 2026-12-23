@@ -27,6 +27,7 @@ public sealed partial class PlayerBar : UserControl, INotifyPropertyChanged
         {
             switch (e.PropertyName)
             {
+                case nameof(PlayerService.CurrentTrack): Raise(nameof(ArtistLinks)); break;
                 case nameof(PlayerService.IsPlaying): Raise(nameof(PlayGlyph)); Raise(nameof(PlayPauseLabel)); break;
                 case nameof(PlayerService.Position): if (!_scrubbing) Raise(nameof(PositionSeconds)); break;
                 case nameof(PlayerService.Duration): Raise(nameof(DurationSeconds)); break;
@@ -40,6 +41,8 @@ public sealed partial class PlayerBar : UserControl, INotifyPropertyChanged
         };
     }
 
+    /// <summary>The playing song's artists, each a way to the artist's page.</summary>
+    public IReadOnlyList<TextLink> ArtistLinks => TextLink.ForArtists(Player.CurrentTrack);
     public string PlayGlyph => Player.IsPlaying ? "" : "";
     public string PlayPauseLabel => Player.IsPlaying ? "暂停" : "播放";
     public double PositionSeconds => Player.Position.TotalSeconds;

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Cloudie.App.Controls;
 using Cloudie.App.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -22,7 +23,7 @@ public sealed partial class FmPage : Page, INotifyPropertyChanged
         {
             Player.PropertyChanged += OnPlayerChanged;
             _account.LikedSongsChanged += OnLikedSongsChanged;
-            foreach (var name in new[] { nameof(IsActive), nameof(IsIdle), nameof(LikeGlyph), nameof(PlayGlyph) }) Raise(name);
+            foreach (var name in new[] { nameof(IsActive), nameof(IsIdle), nameof(LikeGlyph), nameof(PlayGlyph), nameof(ArtistLinks), nameof(AlbumLinks) }) Raise(name);
         };
         Unloaded += (_, _) =>
         {
@@ -40,6 +41,8 @@ public sealed partial class FmPage : Page, INotifyPropertyChanged
                 Raise(nameof(IsActive));
                 Raise(nameof(IsIdle));
                 Raise(nameof(LikeGlyph));
+                Raise(nameof(ArtistLinks));
+                Raise(nameof(AlbumLinks));
                 break;
             case nameof(PlayerService.IsPlaying):
                 Raise(nameof(PlayGlyph));
@@ -51,6 +54,8 @@ public sealed partial class FmPage : Page, INotifyPropertyChanged
 
     public bool IsActive => Player.IsFm && Player.HasCurrentTrack;
     public bool IsIdle => !IsActive;
+    public IReadOnlyList<TextLink> ArtistLinks => TextLink.ForArtists(Player.CurrentTrack);
+    public IReadOnlyList<TextLink> AlbumLinks => TextLink.ForAlbum(Player.CurrentTrack);
     public string PlayGlyph => Player.IsPlaying ? "" : "";
     public string LikeGlyph => Player.CurrentTrack is { } track && _account.IsLiked(track.Id) ? "" : "";
 

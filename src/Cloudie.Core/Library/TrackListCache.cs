@@ -7,7 +7,8 @@ namespace Cloudie.Core.Library;
 /// <summary>
 /// What a list page showed last time: enough to draw it before the network answers. A playlist also carries
 /// NetEase's <c>trackUpdateTime</c> and <c>trackCount</c>, so the cheap <c>/user/playlist</c> reply can tell
-/// whether the heavy detail is still current.
+/// whether the heavy detail is still current. An album carries its artists with their ids, so the page can
+/// lead on to them; its <see cref="Subtitle"/> is then only what follows their names (the year).
 /// </summary>
 public sealed record CachedTrackList(
     string Key,
@@ -23,7 +24,8 @@ public sealed record CachedTrackList(
     int SpecialType = 0,
     bool Subscribed = false,
     IReadOnlyList<AlbumSummary>? Albums = null,
-    string? CountLabel = null)
+    string? CountLabel = null,
+    IReadOnlyList<ArtistRef>? Artists = null)
 {
     public static string PlaylistKey(long id) => $"playlist-{id}";
     public static string AlbumKey(long id) => $"album-{id}";

@@ -37,7 +37,8 @@
                       ItemContainerStyle="{StaticResource CardItemStyle}" Margin="-4,0,0,0">
                 <GridView.ItemTemplate>
                     <DataTemplate x:DataType="models:AlbumSummary">
-                        <controls:CoverCard ImageUrl="{x:Bind PicUrl}" Title="{x:Bind Name}" Subtitle="{x:Bind ArtistName}" />
+                        <!-- The card opens the album; the names under it lead to its artists. -->
+                        <controls:CoverCard ImageUrl="{x:Bind PicUrl}" Title="{x:Bind Name}" SubtitleLinks="{x:Bind controls:TextLink.ForCredits(Credits)}" />
                     </DataTemplate>
                 </GridView.ItemTemplate>
             </GridView>

@@ -22,7 +22,7 @@ public sealed partial class SearchPage : Page, INotifyPropertyChanged
         List.PlayRequested += row => _ = ViewModel.PlayAsync(row);
         List.PlayNextRequested += row => App.Services.Player.PlayNext(row.Track);
         List.LikeRequested += row => _ = ToggleLikeAsync(row);
-        List.NavigateRequested += request => Frame.Navigate(typeof(TrackListPage), request);
+        List.NavigateRequested += request => App.MainWindow?.Open(request);
         ViewModel.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName != nameof(SearchViewModel.IsLoading)) return;

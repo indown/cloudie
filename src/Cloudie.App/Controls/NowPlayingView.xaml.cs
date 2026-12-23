@@ -58,6 +58,8 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
                 case nameof(PlayerService.CurrentTrack):
                     Raise(nameof(LikeGlyph));
                     Raise(nameof(LikeBrush));
+                    Raise(nameof(ArtistLinks));
+                    Raise(nameof(AlbumLinks));
                     Recolour();
                     break;
                 case nameof(PlayerService.UnblockSource):
@@ -76,6 +78,8 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
         Recolour();
     }
 
+    public IReadOnlyList<TextLink> ArtistLinks => TextLink.ForArtists(Player.CurrentTrack);
+    public IReadOnlyList<TextLink> AlbumLinks => TextLink.ForAlbum(Player.CurrentTrack);
     public IReadOnlyList<LyricLine> Lines => Player.Lyrics.Lines;
     public bool HasLyrics => Player.Lyrics.Lines.Count > 0;
     public string EmptyLyricsText => Player.Lyrics.IsInstrumental ? "纯音乐，请欣赏" : Player.CurrentTrack is null ? string.Empty : "暂无歌词";
