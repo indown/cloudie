@@ -167,6 +167,7 @@ public sealed partial class TrackListPage : Page
         base.OnNavigatedFrom(e);
         _left = true;
         _heroCts?.Cancel();
+        ViewModel.Detach();
     }
 
     private void Album_ItemClick(object sender, ItemClickEventArgs e)

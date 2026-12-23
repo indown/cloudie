@@ -99,6 +99,10 @@ Notes for anyone (human or agent) continuing this code base.
   properties written as property elements on a UserControl (`<controls:NowPlayingView.OpacityTransition>`) pass the
   XAML compiler and fail in the XBF generator (WMC0612 "Property Not Found"), so they are set in code. Compile errors
   from CI are listed in the job summary and in the check-run annotations (packed, since GitHub shows ten per step).
+- Pages and their view-models come and go (list pages and the FM page are built anew for every visit), the
+  services live as long as the app. A subscription to `PlayerService` or `AccountService` made in a constructor
+  keeps the page and all its rows alive for ever: subscribe on `Loaded` and unsubscribe on `Unloaded` (`TrackList`,
+  `FmPage`), or detach when the page is left (`TrackListViewModel.Detach`).
 - 歌曲缓存 (`AudioCache`, Core) stores whole files as `cache\{trackId}-{quality}.cache` plus `index.json`, keyed by the
   quality the user asked for. The folder defaults to `%LOCALAPPDATA%\Cloudie\cache` and can be moved
   (`AudioCache.Relocate`; `cache.audio.directory` in settings); `AppServices` falls back to the default when the

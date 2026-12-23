@@ -16,23 +16,38 @@ public sealed partial class FmPage : Page, INotifyPropertyChanged
     public FmPage()
     {
         InitializeComponent();
-        Player.PropertyChanged += (sender, e) =>
+        // Subscribed while on screen only: the page is built anew for every visit, the services live as long as the
+        // app and would keep every one of those pages.
+        Loaded += (_, _) =>
         {
-            switch (e.PropertyName)
-            {
-                case nameof(PlayerService.IsFm):
-                case nameof(PlayerService.CurrentTrack):
-                    Raise(nameof(IsActive));
-                    Raise(nameof(IsIdle));
-                    Raise(nameof(LikeGlyph));
-                    break;
-                case nameof(PlayerService.IsPlaying):
-                    Raise(nameof(PlayGlyph));
-                    break;
-            }
+            Player.PropertyChanged += OnPlayerChanged;
+            _account.LikedSongsChanged += OnLikedSongsChanged;
+            foreach (var name in new[] { nameof(IsActive), nameof(IsIdle), nameof(LikeGlyph), nameof(PlayGlyph) }) Raise(name);
         };
-        _account.LikedSongsChanged += (_, _) => Raise(nameof(LikeGlyph));
+        Unloaded += (_, _) =>
+        {
+            Player.PropertyChanged -= OnPlayerChanged;
+            _account.LikedSongsChanged -= OnLikedSongsChanged;
+        };
     }
+
+    private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(PlayerService.IsFm):
+            case nameof(PlayerService.CurrentTrack):
+                Raise(nameof(IsActive));
+                Raise(nameof(IsIdle));
+                Raise(nameof(LikeGlyph));
+                break;
+            case nameof(PlayerService.IsPlaying):
+                Raise(nameof(PlayGlyph));
+                break;
+        }
+    }
+
+    private void OnLikedSongsChanged(object? sender, EventArgs e) => Raise(nameof(LikeGlyph));
 
     public bool IsActive => Player.IsFm && Player.HasCurrentTrack;
     public bool IsIdle => !IsActive;

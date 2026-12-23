@@ -88,12 +88,21 @@ public sealed partial class TrackListViewModel : ObservableObject
 
     public TrackListViewModel()
     {
-        _player.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName == nameof(PlayerService.CurrentTrack)) MarkCurrent();
-        };
+        _player.PropertyChanged += OnPlayerChanged;
         // The hearts follow the liked set inside TrackList itself, so the search page gets the same behaviour.
     }
+
+    private void OnPlayerChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PlayerService.CurrentTrack)) MarkCurrent();
+    }
+
+    /// <summary>
+    /// The page has been left for good (list pages are not kept, Back builds a new one). The player lives as long
+    /// as the app: still subscribed, it would hold this view-model, its rows and through them the page for ever,
+    /// one more with every list opened.
+    /// </summary>
+    public void Detach() => _player.PropertyChanged -= OnPlayerChanged;
 
     public async Task LoadAsync(TrackListRequest request)
     {
