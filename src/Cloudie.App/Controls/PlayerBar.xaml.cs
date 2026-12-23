@@ -82,14 +82,17 @@ public sealed partial class PlayerBar : UserControl, INotifyPropertyChanged
         Player.Seek(TimeSpan.FromSeconds(ProgressSlider.Value));
     }
 
-    /// <summary>Arrow, Home/End and Page keys move the thumb without a pointer capture; seek when they land.</summary>
+    /// <summary>
+    /// Arrow, Home/End and Page keys move the thumb without a pointer capture; seek when they land, and only if
+    /// the thumb did move. Ctrl+Left, Alt+Right and the like are shortcuts the window takes on the key's way
+    /// down, but the key's way up still ends here: seeking to where the song already is makes it stutter.
+    /// </summary>
     private void ProgressSlider_KeyUp(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key is Windows.System.VirtualKey.Left or Windows.System.VirtualKey.Right or Windows.System.VirtualKey.Home
-            or Windows.System.VirtualKey.End or Windows.System.VirtualKey.PageUp or Windows.System.VirtualKey.PageDown)
-        {
-            Player.Seek(TimeSpan.FromSeconds(ProgressSlider.Value));
-        }
+        if (e.Key is not (Windows.System.VirtualKey.Left or Windows.System.VirtualKey.Right or Windows.System.VirtualKey.Home
+            or Windows.System.VirtualKey.End or Windows.System.VirtualKey.PageUp or Windows.System.VirtualKey.PageDown)) return;
+        if (Math.Abs(ProgressSlider.Value - Player.Position.TotalSeconds) < 0.5) return;
+        Player.Seek(TimeSpan.FromSeconds(ProgressSlider.Value));
     }
 
     private void Queue_Click(object sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout(Island);

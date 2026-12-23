@@ -112,6 +112,10 @@
   scrubber had the focus, which is where the focus is after a click on either: a slider takes every arrow key and
   the accelerator never fired. The two shortcuts are handled before the focused control now (as back and forward
   are), act once per key press, and still work while the queue is open.
+- App: moving the scrubber while nothing was loaded threw inside the player (an unhandled COM error in the log,
+  the seek lost): during the moment a song changes, and after start-up until play is pressed. On the restored
+  song the place is now kept, and play resumes from there; while a song is loading the seek is dropped quietly.
+  A key-up on the scrubber no longer seeks when the thumb did not move.
 - App: every list page opened, and every visit to the FM page, stayed in memory for as long as the app ran: their
   subscriptions to the player were never taken back, so the player held the page, its view-model and all its
   rows. List view-models detach when their page is left; the FM page subscribes only while it is on screen.

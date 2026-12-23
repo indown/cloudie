@@ -235,6 +235,17 @@ public sealed partial class PlayerService : ObservableObject
 
     public void Seek(TimeSpan position)
     {
+        if (_player.Source is null)
+        {
+            // Nothing is loaded: the next song is still being fetched, or this is the song restored at start-up,
+            // which only loads when play is pressed. There is nothing to seek in, and the session, asked whether
+            // it can, throws. For the restored song the place is kept instead: it is where play will resume.
+            if (CurrentTrack is null || IsLoading) return;
+            var end = Duration > TimeSpan.Zero ? Duration : position;
+            Position = position < TimeSpan.Zero ? TimeSpan.Zero : position > end ? end : position;
+            SavePosition();
+            return;
+        }
         if (!_player.PlaybackSession.CanSeek) return;
         _player.PlaybackSession.Position = position;
         Position = position;
