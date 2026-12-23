@@ -85,6 +85,9 @@
   system), and the two dialogs with a class of their own (sign-in, Navidrome server) fell back to the old square
   system template: WinUI's implicit `ContentDialog` style does not apply to subclasses.
 - App: the song restored at start-up left the now-playing backdrop grey until the next song; it is tinted at once.
+- App: the now-playing page opened on the top of the lyrics with no line marked, and only found its place when the
+  next line began; it opens on the line being sung. Lyric rows are also painted for the line they show whenever
+  the list recycles them.
 - App: 测试连接 for a Navidrome server asks `search3` instead of `ping.view`; a reverse proxy that only passes the
   calls a player makes answered 403 to the test while playback worked.
 - Core: NetEase answers `personalized/playlist` with `"playCount": 1.2345678E7`; every `int`/`long` field now

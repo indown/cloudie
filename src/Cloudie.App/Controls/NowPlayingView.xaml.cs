@@ -36,6 +36,12 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
     {
         InitializeComponent();
         ScrollEdgeFade.Attach(LyricsList, LyricsFadeLine);
+        // Rows are recycled with the look they last had, and a row that only exists once the list has scrolled to
+        // it was never marked: each is painted for the line it shows as it comes up.
+        LyricsList.ContainerContentChanging += (_, args) =>
+        {
+            if (!args.InRecycleQueue) Paint(args.ItemContainer as ListViewItem, args.ItemIndex == _highlighted);
+        };
         Player.PropertyChanged += (sender, e) =>
         {
             switch (e.PropertyName)
@@ -87,38 +93,72 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
 
     private void Raise(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
+    /// <summary>
+    /// The page has come up: the line being sung is marked and in its place at once. While the page was collapsed
+    /// its list had no rows to mark and nothing to scroll, so until now the next line was the first thing to put
+    /// that right, seconds after the page opened on the top of the lyrics.
+    /// </summary>
+    public void SyncLyrics()
+    {
+        _highlighted = Player.ActiveLyricIndex;
+        if (LyricsList.ItemsPanelRoot is { } panel)
+        {
+            foreach (var child in panel.Children)
+            {
+                if (child is ListViewItem row) Paint(row, LyricsList.IndexFromContainer(row) == _highlighted);
+            }
+        }
+        Reveal(_highlighted, animate: false);
+    }
+
     private void Highlight(int index)
     {
         if (index == _highlighted) return;
-        SetLineBrush(_highlighted, InactiveBrush, 24);
-        SetLineBrush(index, ActiveBrush, 28);
+        var previous = _highlighted;
+        // Recorded first: a row the scroll below brings into being is painted by ContainerContentChanging.
         _highlighted = index;
-        if (index >= 0 && index < Lines.Count)
+        Paint(RowAt(previous), active: false);
+        Paint(RowAt(index), active: true);
+        Reveal(index, animate: true);
+    }
+
+    private ListViewItem? RowAt(int index) =>
+        index >= 0 && index < Lines.Count ? LyricsList.ContainerFromIndex(index) as ListViewItem : null;
+
+    private static void Paint(ListViewItem? row, bool active)
+    {
+        if (row?.ContentTemplateRoot is StackPanel panel && panel.Children.FirstOrDefault() is TextBlock text)
         {
-            LyricsList.ScrollIntoView(Lines[index], ScrollIntoViewAlignment.Default);
-            _ = CenterAsync(Lines[index]);
+            text.Foreground = active ? ActiveBrush : InactiveBrush;
+            text.FontSize = active ? 28 : 24;
         }
     }
 
-    private async Task CenterAsync(LyricLine line)
-    {
-        await Task.Delay(30);
-        if (LyricsList.ContainerFromItem(line) is not ListViewItem container) return;
-        if (LyricsList.FindDescendant<ScrollViewer>() is not { } scroller) return;
-        var transform = container.TransformToVisual(scroller);
-        var offset = transform.TransformPoint(new Windows.Foundation.Point(0, 0)).Y + scroller.VerticalOffset;
-        var target = offset - scroller.ViewportHeight / 2 + container.ActualHeight / 2 + LyricsLift;
-        scroller.ChangeView(null, Math.Max(0, target), null, disableAnimation: false);
-    }
-
-    private void SetLineBrush(int index, Brush brush, double size)
+    /// <summary>Brings a line into view and then to its resting place a little above the middle.</summary>
+    private void Reveal(int index, bool animate)
     {
         if (index < 0 || index >= Lines.Count) return;
-        if (LyricsList.ContainerFromIndex(index) is not ListViewItem container) return;
-        if (container.ContentTemplateRoot is StackPanel panel && panel.Children.FirstOrDefault() is TextBlock text)
+        LyricsList.ScrollIntoView(Lines[index], ScrollIntoViewAlignment.Default);
+        _ = CenterAsync(Lines[index], animate);
+    }
+
+    private async Task CenterAsync(LyricLine line, bool animate)
+    {
+        // The row exists once the jump has been laid out; a list that had just been given its lines, or had just
+        // become visible, needs another pass or two.
+        for (var attempt = 0; attempt < 3; attempt++)
         {
-            text.Foreground = brush;
-            text.FontSize = size;
+            await Task.Delay(30);
+            if (_highlighted < 0 || _highlighted >= Lines.Count || !ReferenceEquals(Lines[_highlighted], line)) return;
+            if (LyricsList.ContainerFromItem(line) is ListViewItem container && LyricsList.FindDescendant<ScrollViewer>() is { } scroller)
+            {
+                var transform = container.TransformToVisual(scroller);
+                var offset = transform.TransformPoint(new Windows.Foundation.Point(0, 0)).Y + scroller.VerticalOffset;
+                var target = offset - scroller.ViewportHeight / 2 + container.ActualHeight / 2 + LyricsLift;
+                scroller.ChangeView(null, Math.Max(0, target), null, disableAnimation: !animate);
+                return;
+            }
+            LyricsList.ScrollIntoView(line, ScrollIntoViewAlignment.Default);
         }
     }
 

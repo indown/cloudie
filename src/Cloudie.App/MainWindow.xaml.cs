@@ -568,6 +568,11 @@ public sealed partial class MainWindow : Window
                 NowPlaying.Opacity = 1;
                 NowPlaying.Translation = Vector3.Zero;
             });
+            // After the layout pass that gives the lyrics their rows: the page opens on the line being sung.
+            DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+            {
+                if (ViewModel.Player.ShowNowPlaying) NowPlaying.SyncLyrics();
+            });
         }
         else
         {
