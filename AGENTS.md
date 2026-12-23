@@ -109,6 +109,11 @@ Notes for anyone (human or agent) continuing this code base.
   properties written as property elements on a UserControl (`<controls:NowPlayingView.OpacityTransition>`) pass the
   XAML compiler and fail in the XBF generator (WMC0612 "Property Not Found"), so they are set in code. Compile errors
   from CI are listed in the job summary and in the check-run annotations (packed, since GitHub shows ten per step).
+  Some things only fail when the app starts, so a build that compiles has to be launched before it is trusted:
+  `<KeyboardAccelerator Key="GoBack">` compiles and then throws a XamlParseException while the window loads (markup
+  has no name for that VirtualKey). And a TextBlock does not count a trailing
+  space towards its width, not even a no-break one: a separator `" / "` between two TextBlocks comes out as
+  `"A /B"` (`LinkText` gives its slash margins instead).
 - Pages and their view-models come and go (list pages and the FM page are built anew for every visit), the
   services live as long as the app. A subscription to `PlayerService` or `AccountService` made in a constructor
   keeps the page and all its rows alive for ever: subscribe on `Loaded` and unsubscribe on `Unloaded` (`TrackList`,

@@ -58,6 +58,8 @@
   card or the player's song button reacting as well; on the page it would lead to it stays plain text. Core keeps
   an album's artists with their ids in its cached list (`CachedTrackList.Artists`, `AlbumSummary.Credits`); 152
   unit tests.
+- App: back and forward with Alt+Left / Alt+Right, a keyboard's back and forward keys and the side buttons of a
+  mouse; back leaves the now-playing page first.
 
 ### Changed
 

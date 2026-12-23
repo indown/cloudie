@@ -118,6 +118,9 @@ public sealed partial class MainWindow : Window
             DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, FocusSidebar);
         };
         Root.SizeChanged += (_, _) => LayoutToolbar();
+        Root.PreviewKeyDown += Root_PreviewKeyDown;
+        // handledEventsToo: buttons and list rows mark the press handled, and the side buttons work over them too.
+        Root.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler(Root_PointerPressed), handledEventsToo: true);
         foreach (var control in TitleBarControls) control.SizeChanged += (_, _) => QueueRegions();
         ViewModel.NavigateRequested += Navigate;
         ViewModel.MenuRebuilt += () =>
@@ -384,9 +387,47 @@ public sealed partial class MainWindow : Window
         if (ContentFrame.Content is not SettingsPage) ContentFrame.Navigate(typeof(SettingsPage));
     }
 
-    private void Back_Click(object sender, RoutedEventArgs e)
+    private void Back_Click(object sender, RoutedEventArgs e) => GoBack();
+
+    /// <summary>
+    /// Back, from the toolbar button, Alt+Left, a keyboard's back key or the mouse's side button. With the
+    /// now-playing page up, back is out of it: that page covers the one it would otherwise step away from.
+    /// </summary>
+    private void GoBack()
     {
-        if (ContentFrame.CanGoBack) ContentFrame.GoBack();
+        if (ViewModel.Player.ShowNowPlaying) ViewModel.Player.ShowNowPlaying = false;
+        else if (ContentFrame.CanGoBack) ContentFrame.GoBack();
+    }
+
+    private void GoForward()
+    {
+        if (!ViewModel.Player.ShowNowPlaying && ContentFrame.CanGoForward) ContentFrame.GoForward();
+    }
+
+    /// <summary>
+    /// Alt+Left / Alt+Right and a keyboard's own back and forward keys. Taken on the way down, before the control
+    /// with focus sees the key: as accelerators they shared the arrow with it, and a slider that had focus (the
+    /// volume, after a drag) moved a step with every Alt+Left. A key held down steps once.
+    /// </summary>
+    private void Root_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        var alt = e.KeyStatus.IsMenuKeyDown;
+        var back = e.Key == Windows.System.VirtualKey.GoBack || alt && e.Key == Windows.System.VirtualKey.Left;
+        var forward = e.Key == Windows.System.VirtualKey.GoForward || alt && e.Key == Windows.System.VirtualKey.Right;
+        if (!back && !forward) return;
+        e.Handled = true;
+        if (e.KeyStatus.WasKeyDown) return;
+        if (back) GoBack(); else GoForward();
+    }
+
+    /// <summary>The side buttons of a mouse step back and forward, wherever the pointer is.</summary>
+    private void Root_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        var buttons = e.GetCurrentPoint(Root).Properties;
+        if (buttons.IsXButton1Pressed) GoBack();
+        else if (buttons.IsXButton2Pressed) GoForward();
+        else return;
+        e.Handled = true;
     }
 
     private void Collapse_Click(object sender, RoutedEventArgs e) => ViewModel.Player.ShowNowPlaying = false;
