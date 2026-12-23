@@ -116,6 +116,9 @@
   the seek lost): during the moment a song changes, and after start-up until play is pressed. On the restored
   song the place is now kept, and play resumes from there; while a song is loading the seek is dropped quietly.
   A key-up on the scrubber no longer seeks when the thumb did not move.
+- App: starting 私人 FM left the focus on 不喜欢, the next control in line once 开始收听 was gone. A focused button
+  takes Space before the window's play / pause shortcut does, so Space after a click on 开始收听 would have told
+  NetEase to drop the song instead of pausing it; the focus goes to the page's play / pause button.
 - App: every list page opened, and every visit to the FM page, stayed in memory for as long as the app ran: their
   subscriptions to the player were never taken back, so the player held the page, its view-model and all its
   rows. List view-models detach when their page is left; the FM page subscribes only while it is on screen.

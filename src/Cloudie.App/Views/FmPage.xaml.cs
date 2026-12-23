@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Cloudie.App.Controls;
 using Cloudie.App.Services;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -38,11 +39,19 @@ public sealed partial class FmPage : Page, INotifyPropertyChanged
         {
             case nameof(PlayerService.IsFm):
             case nameof(PlayerService.CurrentTrack):
+                // 开始收听 is gone the moment FM starts, and the focus it had would fall to the next control in line,
+                // which is 不喜欢: one more Enter or Space, meant for nothing in particular, would have told NetEase
+                // so. The focus goes to play / pause instead, once the buttons have been laid out.
+                var startFocus = StartButton.FocusState;
                 Raise(nameof(IsActive));
                 Raise(nameof(IsIdle));
                 Raise(nameof(LikeGlyph));
                 Raise(nameof(ArtistLinks));
                 Raise(nameof(AlbumLinks));
+                if (startFocus != FocusState.Unfocused && IsActive)
+                {
+                    DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => PlayPauseButton.Focus(startFocus));
+                }
                 break;
             case nameof(PlayerService.IsPlaying):
                 Raise(nameof(PlayGlyph));

@@ -13,7 +13,7 @@
                 <TextBlock Text="按你的口味一直放下去，不喜欢的歌直接丢掉" Style="{StaticResource SecondaryTextStyle}" FontSize="13" HorizontalAlignment="Center" />
             </StackPanel>
 
-            <Button Content="开始收听" Style="{StaticResource ProminentButtonStyle}" HorizontalAlignment="Center" Height="44" CornerRadius="22" Padding="32,0"
+            <Button x:Name="StartButton" Content="开始收听" Style="{StaticResource ProminentButtonStyle}" HorizontalAlignment="Center" Height="44" CornerRadius="22" Padding="32,0"
                     Click="Start_Click" Visibility="{x:Bind IsIdle, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
 
             <StackPanel Orientation="Horizontal" Spacing="36" HorizontalAlignment="Center"
@@ -36,7 +36,7 @@
                         <Button Style="{StaticResource GlassButtonStyle}" Width="44" Height="44" CornerRadius="22" Padding="0" Click="Like_Click" ToolTipService.ToolTip="喜欢" AutomationProperties.Name="喜欢">
                             <FontIcon Glyph="{x:Bind LikeGlyph, Mode=OneWay}" FontSize="16" Foreground="{ThemeResource CloudieAccentBrush}" />
                         </Button>
-                        <Button Style="{StaticResource PlayerIconButtonStyle}" Width="56" Height="56" CornerRadius="28"
+                        <Button x:Name="PlayPauseButton" Style="{StaticResource PlayerIconButtonStyle}" Width="56" Height="56" CornerRadius="28"
                                 Background="{ThemeResource CloudieTextPrimaryBrush}" Click="PlayPause_Click" AutomationProperties.Name="播放 / 暂停">
                             <Button.Resources>
                                 <ResourceDictionary Source="ms-appx:///Styles/PlayButton.xaml" />
