@@ -168,7 +168,10 @@
                             </Grid>
                         </Button>
                     </StackPanel>
-                    <!-- The slider is 32 px tall for the pointer's sake; the negative margins take back what its track does not use. -->
+                    <!-- The slider is 32 px tall for the pointer's sake; the negative margins take back what its track does not use.
+                         Its focus ring is drawn around the track and the knob rather than around that box: the box reaches
+                         up into the transport row (the ring ran across the foot of the play button) and ends 1 px from the
+                         two times. -->
                     <Grid Grid.Row="1" ColumnSpacing="8" Margin="0,-6,0,-4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="40" />
@@ -180,7 +183,8 @@
                         <Slider x:Name="ProgressSlider" Grid.Column="1" Minimum="0" Maximum="{x:Bind DurationSeconds, Mode=OneWay}"
                                 Value="{x:Bind PositionSeconds, Mode=OneWay}" IsThumbToolTipEnabled="False" StepFrequency="1"
                                 ManipulationMode="All" PointerCaptureLost="ProgressSlider_PointerCaptureLost"
-                                KeyUp="ProgressSlider_KeyUp" VerticalAlignment="Center" AutomationProperties.Name="播放进度" />
+                                KeyUp="ProgressSlider_KeyUp" VerticalAlignment="Center" FocusVisualMargin="-3,5,-3,5"
+                                AutomationProperties.Name="播放进度" />
                         <TextBlock Grid.Column="2" Text="{x:Bind Player.Duration, Mode=OneWay, Converter={StaticResource TimeSpanToText}}" Style="{StaticResource SecondaryTextStyle}"
                                    FontSize="11" VerticalAlignment="Center" />
                     </Grid>

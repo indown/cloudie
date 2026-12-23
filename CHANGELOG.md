@@ -119,6 +119,11 @@
 - App: starting 私人 FM left the focus on 不喜欢, the next control in line once 开始收听 was gone. A focused button
   takes Space before the window's play / pause shortcut does, so Space after a click on 开始收听 would have told
   NetEase to drop the song instead of pausing it; the focus goes to the page's play / pause button.
+- App: the keyboard focus ring of the scrubber ran across the foot of the play button and ended a pixel from the
+  two times; it is drawn around the track. A card no longer lifts its cover and shows its play disc while the
+  pointer is on an artist's name under it, where a click goes to the artist. A list's header shows its
+  description without the blank lines NetEase puts between paragraphs: of the three lines shown, the third was
+  often an empty one.
 - App: every list page opened, and every visit to the FM page, stayed in memory for as long as the app ran: their
   subscriptions to the player were never taken back, so the player held the page, its view-model and all its
   rows. List view-models detach when their page is left; the FM page subscribes only while it is on screen.

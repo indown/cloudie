@@ -199,7 +199,7 @@ public sealed partial class TrackListViewModel : ObservableObject
         Title = ownFavorites ? AccountService.FavoritesTitle : list.Title;
         Subtitle = list.Subtitle;
         SubtitleLinks = TextLink.ForCredits(list.Artists);
-        Description = list.Description;
+        Description = CachedTrackList.WithoutBlankLines(list.Description);
         CoverUrl = list.CoverUrl;
         Albums.Clear();
         foreach (var album in list.Albums ?? []) Albums.Add(album);

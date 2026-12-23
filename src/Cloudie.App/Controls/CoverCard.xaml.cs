@@ -59,8 +59,26 @@ public sealed partial class CoverCard : UserControl
 
     private bool _pointerOver;
     private bool _pressed;
+    /// <summary>The pointer is on a name under the cover: another target, with another outcome than the card's.</summary>
+    private bool _overLinks;
 
-    public CoverCard() => InitializeComponent();
+    public CoverCard()
+    {
+        InitializeComponent();
+        // The lifted cover and the play disc say what a click on the card will do. Over an artist's name a click
+        // does something else, so there the card goes back to rest.
+        SubtitleLinkLine.PointerEntered += (_, _) => SetOverLinks(true);
+        SubtitleLinkLine.PointerExited += (_, _) => SetOverLinks(false);
+        SubtitleLinkLine.PointerCanceled += (_, _) => SetOverLinks(false);
+        SubtitleLinkLine.PointerCaptureLost += (_, _) => SetOverLinks(false);
+    }
+
+    private void SetOverLinks(bool over)
+    {
+        if (_overLinks == over) return;
+        _overLinks = over;
+        Apply();
+    }
 
     public string? ImageUrl { get => (string?)GetValue(ImageUrlProperty); set => SetValue(ImageUrlProperty, value); }
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
@@ -97,7 +115,8 @@ public sealed partial class CoverCard : UserControl
         var compositor = CompositionTarget.GetCompositorForCurrentThread();
         var half = (float)(Size / 2);
         Cover.CenterPoint = new Vector3(half, half, 0);
-        var factor = _pressed ? 1.0f : _pointerOver ? 1.04f : 1.0f;
+        var lit = _pointerOver && !_overLinks;
+        var factor = _pressed ? 1.0f : lit ? 1.04f : 1.0f;
         var scale = compositor.CreateVector3KeyFrameAnimation();
         scale.Target = "Scale";
         scale.InsertKeyFrame(1f, new Vector3(factor, factor, 1));
@@ -106,7 +125,7 @@ public sealed partial class CoverCard : UserControl
 
         var fade = compositor.CreateScalarKeyFrameAnimation();
         fade.Target = "Opacity";
-        fade.InsertKeyFrame(1f, _pointerOver ? 1f : 0f);
+        fade.InsertKeyFrame(1f, lit ? 1f : 0f);
         fade.Duration = TimeSpan.FromMilliseconds(160);
         Shade.StartAnimation(fade);
         PlayDisc.StartAnimation(fade);

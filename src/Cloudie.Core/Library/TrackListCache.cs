@@ -32,6 +32,19 @@ public sealed record CachedTrackList(
     public static string ArtistKey(long id) => $"artist-{id}";
     public static string DailyKey(DateOnly day) => $"daily-{day:yyyy-MM-dd}";
 
+    /// <summary>
+    /// A description as a page header shows it: its lines without the empty ones between them and without the
+    /// white space around each; null when nothing is left. NetEase's descriptions are paragraphs with blank lines
+    /// in between and often end in line breaks, and the header shows the first three lines: the third was
+    /// regularly one of the blank ones, a hole above the line that follows.
+    /// </summary>
+    public static string? WithoutBlankLines(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var lines = text.Split('\n').Select(static line => line.Trim()).Where(static line => line.Length > 0);
+        return string.Join('\n', lines);
+    }
+
     /// <summary>Same songs in the same order: a refresh that changes nothing the rows show.</summary>
     public bool HasSameTracksAs(IReadOnlyList<Track> tracks) =>
         Tracks.Count == tracks.Count && Tracks.Select(static t => t.Id).SequenceEqual(tracks.Select(static t => t.Id));

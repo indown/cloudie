@@ -55,6 +55,16 @@ public sealed class TrackListCacheTests : IDisposable
     }
 
     [Fact]
+    public void A_description_is_shown_without_its_blank_lines()
+    {
+        // Paragraphs apart, a no-break space at a line's end, Windows line ends, and line breaks to finish with.
+        Assert.Equal("第一行\n第二行\n第三段", CachedTrackList.WithoutBlankLines("第一行\n第二行\u00A0\n\n  第三段\r\n\r\n"));
+        Assert.Equal("只有一行", CachedTrackList.WithoutBlankLines("只有一行"));
+        Assert.Null(CachedTrackList.WithoutBlankLines(" \n\u00A0\n"));
+        Assert.Null(CachedTrackList.WithoutBlankLines(null));
+    }
+
+    [Fact]
     public void A_list_saved_before_artists_were_kept_still_loads()
     {
         // What an album's file looked like until artists were stored: the names only, inside the subtitle.
