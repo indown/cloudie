@@ -71,6 +71,12 @@ Notes for anyone (human or agent) continuing this code base.
   plays the row). `LinkText` is a `LinePanel`, which is what a line of several elements should be instead of a
   horizontal StackPanel: that one offers every child endless width, so a long song name never trimmed and was cut
   off mid-letter.
+- Spacing keeps a few lines: in the sidebar everything leading (wordmark tile, icons, covers, the avatar's centre)
+  sits in one 24 px column and every text starts on the same line after it; in the player the cover and the last
+  button's box are both 12 px from the island's ends, as the cover is from its top and bottom; a row's duration is
+  as far from the highlight's right edge as its number from the left. When checking such things, measure the
+  screenshot rather than judging a downscaled picture: `scripts/wsl-dev.sh ink <shot> x|y x0 y0 x1 y1` prints
+  where the ink starts and ends inside a band (`scripts/png-ink.py`).
 - The top 48 px (`TitleStrip`) are the window's caption: Windows takes every click there whatever XAML draws on top.
   Controls in that strip work only because `MainWindow.UpdateTitleBarRegions` hands their rectangles back as
   passthrough regions: a new control up there has to be added to `TitleBarControls`. Pages lend the window two

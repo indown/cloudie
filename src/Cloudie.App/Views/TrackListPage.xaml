@@ -51,7 +51,9 @@
                                 <controls:LinkText Links="{x:Bind ViewModel.SubtitleLinks, Mode=OneWay}" TextStyle="{StaticResource SecondaryTextStyle}" FontSize="14" />
                                 <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SubtitleText, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" FontSize="14" />
                             </Grid>
-                            <TextBlock Text="{x:Bind ViewModel.Description, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" MaxLines="3" />
+                            <!-- Collapsed when there is none: an empty text still keeps its line, and left a hole in the header. -->
+                            <TextBlock Text="{x:Bind ViewModel.Description, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" TextWrapping="Wrap" MaxLines="3"
+                                       Visibility="{x:Bind ViewModel.Description, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
                             <TextBlock Text="{x:Bind ViewModel.Summary, Mode=OneWay}" Style="{StaticResource SecondaryTextStyle}" />
                             <!-- One tinted action; the rest are glass, which here sits on the header's colour. -->
                             <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,10,0,0">

@@ -88,6 +88,14 @@
   beside them. On the now-playing page the audio source is text beside 喜欢 (it was a second glass capsule, which
   read as a button). Covers carry a hairline rim, so a white cover keeps its outline on a light page. A song's
   menu says 喜欢 or 取消喜欢 for the song it opened on.
+- App: spacing, measured on screenshots rather than by eye. In the sidebar the wordmark's tile stands where the
+  icons and covers below it do and its name where their titles start (it was 4 and 6 px to the left of them), and
+  the account's name starts on that line too. The player's cover is as far from the island's left end as from
+  its top and bottom (12 px; it was 15), and the last button as far from the right end. A song row keeps the
+  duration as far from its highlight's edge as the number on the other side. Text fields, capsules since the
+  redesign, start their text 14 px in instead of inside the curve of the end. 查看全部 ends on the content's right
+  edge, the queue's title starts where its covers do, and a list without a description no longer leaves an empty
+  line in its header.
 
 ### Fixed
 

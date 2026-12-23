@@ -66,4 +66,7 @@
     <CornerRadius x:Key="OverlayCornerRadius">20</CornerRadius>
     <CornerRadius x:Key="ListViewItemCornerRadius">10</CornerRadius>
     <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+    <!-- A field is a capsule now: the stock 10 px left the first character inside the curve of its end. With 14 the
+         text of the search field starts as far from its left end as the magnifier stands from its right. -->
+    <Thickness x:Key="TextControlThemePadding">14,5,6,6</Thickness>
 </ResourceDictionary>

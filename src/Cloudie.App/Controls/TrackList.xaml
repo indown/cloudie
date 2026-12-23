@@ -47,14 +47,15 @@
     <ListView x:Name="List" ItemsSource="{x:Bind Rows, Mode=OneWay}" SelectionMode="None" IsItemClickEnabled="True"
               ItemClick="List_ItemClick" DoubleTapped="List_DoubleTapped" ShowsScrollingPlaceholders="False"
               Header="{x:Bind Header, Mode=OneWay}" Padding="{x:Bind Padding, Mode=OneWay}">
-        <!-- Rows are a little taller than stock and highlight as a rounded rectangle, concentric with the 8 px covers inside. -->
+        <!-- Rows are a little taller than stock and highlight as a rounded rectangle, concentric with the 8 px covers inside.
+             The padding leaves the duration as far from the highlight's right edge as a two-digit number is from its left. -->
         <ListView.Resources>
             <CornerRadius x:Key="ListViewItemCornerRadius">12</CornerRadius>
         </ListView.Resources>
         <ListView.ItemContainerStyle>
             <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                <Setter Property="Padding" Value="8,4,12,4" />
+                <Setter Property="Padding" Value="8,4,16,4" />
                 <Setter Property="MinHeight" Value="60" />
             </Style>
         </ListView.ItemContainerStyle>

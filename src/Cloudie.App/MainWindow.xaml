@@ -68,9 +68,11 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Rectangle Grid.RowSpan="3" Fill="{ThemeResource CloudieGlassSheenBrush}" IsHitTestVisible="False" />
-                <!-- The wordmark lies inside the window's caption strip (TitleStrip): it drags the window. -->
-                <StackPanel Orientation="Horizontal" Spacing="10" Margin="14,4,0,0" VerticalAlignment="Center">
-                    <Image Source="ms-appx:///Assets/Cloudie.png" Width="22" Height="22" />
+                <!-- The wordmark lies inside the window's caption strip (TitleStrip): it drags the window. It keeps the two
+                     lines the rows below are set on: the tile where their icons and covers are (18 in, 24 wide), the name
+                     where their titles start. -->
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="18,4,0,0" VerticalAlignment="Center">
+                    <Image Source="ms-appx:///Assets/Cloudie.png" Width="24" Height="24" />
                     <TextBlock Text="Cloudie" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </StackPanel>
 
@@ -131,20 +133,22 @@
                     </ListView.ItemTemplateSelector>
                 </ListView>
 
-                <!-- Account on the left, settings on the right. -->
+                <!-- Account on the left, settings on the right. The picture is centred on the rows' icons and the name
+                     starts where their titles do: 7 + 28 + 8 here against 10 + 24 + 10 in a row, behind the button's
+                     own 1 px border. -->
                 <Grid Grid.Row="2" Padding="8,6,8,8" ColumnSpacing="4" BorderBrush="{ThemeResource CloudieHairlineBrush}" BorderThickness="0,1,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Button Style="{StaticResource SubtleButtonStyle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Height="44"
-                            Padding="6,0" CornerRadius="12" ToolTipService.ToolTip="账号" AutomationProperties.Name="账号">
-                        <Grid ColumnSpacing="10">
+                            Padding="7,0,6,0" CornerRadius="12" ToolTipService.ToolTip="账号" AutomationProperties.Name="账号">
+                        <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <PersonPicture Width="30" Height="30" ProfilePicture="{x:Bind ViewModel.AvatarImage, Mode=OneWay}"
+                            <PersonPicture Width="28" Height="28" ProfilePicture="{x:Bind ViewModel.AvatarImage, Mode=OneWay}"
                                            DisplayName="{x:Bind ViewModel.AccountName, Mode=OneWay}" />
                             <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.AccountName, Mode=OneWay}" FontSize="13" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis" />

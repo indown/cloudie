@@ -27,8 +27,9 @@
 
     <!--
         The player floats over the content as one piece of glass (MainWindow places it). Nothing inside is glass
-        again: icons and text only. Radii are concentric: 26 for the island, 18 for the song button 8 px inside
-        it, 14 for the cover 4 px inside that.
+        again: icons and text only. Radii are concentric: 26 for the island, 18 for the song button about 7 px
+        inside it, 14 for the cover 12 px inside, on the left as above and below it. The last button's box keeps
+        the same 12 from the right end.
     -->
     <Border x:Name="Island" Style="{StaticResource GlassPanelStyle}" Height="76" CornerRadius="26" Translation="0,0,40">
         <Border.Shadow>
@@ -47,7 +48,8 @@
                     </Style>
                 </Flyout.FlyoutPresenterStyle>
                 <StackPanel Spacing="8" Width="320">
-                    <TextBlock FontWeight="SemiBold" Margin="8,0,0,0">
+                    <!-- The title starts where the covers below it do: the row's 6 px of padding in from the list. -->
+                    <TextBlock FontWeight="SemiBold" Margin="6,0,0,0">
                         <Run Text="播放队列" /><Run Text=" · " /><Run Text="{x:Bind Player.Queue.Count, Mode=OneWay}" /><Run Text=" 首" />
                     </TextBlock>
                     <!-- The selection is the song playing now (QueueItemStyle gives its name the tint); clicking a row plays
@@ -84,7 +86,7 @@
         </FlyoutBase.AttachedFlyout>
         <Grid>
             <Rectangle Fill="{ThemeResource CloudieGlassSheenBrush}" IsHitTestVisible="False" />
-            <Grid Padding="8,0,14,0" ColumnSpacing="12">
+            <Grid Padding="5,0,11,0" ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" MinWidth="150" />
                     <ColumnDefinition Width="4*" MinWidth="228" />

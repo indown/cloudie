@@ -18,7 +18,8 @@
             <StackPanel Visibility="{x:Bind ViewModel.HasDailySongs, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
                 <Grid>
                     <TextBlock Text="每日推荐" Style="{StaticResource SectionTitleStyle}" />
-                    <HyperlinkButton Content="查看全部" HorizontalAlignment="Right" Click="AllDaily_Click" />
+                    <!-- The negative margin is the button's own padding: its text, not its hover plate, ends on the content's edge. -->
+                    <HyperlinkButton Content="查看全部" HorizontalAlignment="Right" Margin="0,0,-13,0" Click="AllDaily_Click" />
                 </Grid>
                 <GridView ItemsSource="{x:Bind ViewModel.DailySongs, Mode=OneWay}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="Daily_ItemClick"
                           ItemContainerStyle="{StaticResource CardItemStyle}" Margin="-4,0,0,0">
