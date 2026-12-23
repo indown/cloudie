@@ -32,6 +32,8 @@
             <SolidColorBrush x:Key="CloudieTextSecondaryBrush" Color="#A63C3C43" />
             <SolidColorBrush x:Key="CloudieAccentBrush" Color="#FFC98A2B" />
             <SolidColorBrush x:Key="CloudieHairlineBrush" Color="#14000000" />
+            <!-- A hairline drawn over the edge of a cover, so a white cover keeps its outline on the light page and on light glass (and a black one on dark). -->
+            <SolidColorBrush x:Key="CloudieCoverRimBrush" Color="#1F000000" />
 
             <!-- Glass: the panel material and a slightly denser one for single controls. -->
             <AcrylicBrush x:Key="CloudieGlassBrush" TintColor="#FFFFFFFF" TintOpacity="0.25" TintLuminosityOpacity="0.72" FallbackColor="#F5FBFBFD" />
@@ -71,6 +73,7 @@
             <SolidColorBrush x:Key="CloudieTextSecondaryBrush" Color="#99EBEBF5" />
             <SolidColorBrush x:Key="CloudieAccentBrush" Color="#FFE9B872" />
             <SolidColorBrush x:Key="CloudieHairlineBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="CloudieCoverRimBrush" Color="#1FFFFFFF" />
 
             <AcrylicBrush x:Key="CloudieGlassBrush" TintColor="#FF202024" TintOpacity="0.12" TintLuminosityOpacity="0.62" FallbackColor="#F51C1C20" />
             <AcrylicBrush x:Key="CloudieGlassControlBrush" TintColor="#FF303036" TintOpacity="0.12" TintLuminosityOpacity="0.6" FallbackColor="#FA2A2A2F" />
@@ -108,6 +111,7 @@
             <SolidColorBrush x:Key="CloudieTextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="CloudieAccentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="CloudieHairlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CloudieCoverRimBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="CloudieGlassBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CloudieGlassControlBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CloudieGlassRimBrush" Color="{ThemeResource SystemColorWindowTextColor}" />

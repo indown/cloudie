@@ -87,12 +87,14 @@ public sealed partial class MainViewModel : ObservableObject
         var mine = playlists.Where(p => p.Creator?.UserId == profile.UserId).ToList();
         var subscribed = playlists.Where(p => p.Creator?.UserId != profile.UserId).ToList();
         MenuItems.Add(NavigationEntry.Header("创建的歌单"));
+        // A playlist shows its cover; "我喜欢的音乐" keeps the heart it is known by.
         foreach (var playlist in mine)
         {
             MenuItems.Add(new NavigationEntry
             {
                 Kind = NavigationKind.Playlist, Title = playlist.Name, Id = playlist.Id,
-                Glyph = playlist.IsFavorites ? "" : "", CanEdit = !playlist.IsFavorites
+                Glyph = playlist.IsFavorites ? "" : "", CoverUrl = playlist.IsFavorites ? null : playlist.CoverUrl,
+                CanEdit = !playlist.IsFavorites
             });
         }
         MenuItems.Add(new NavigationEntry { Kind = NavigationKind.NewPlaylist, Title = "新建歌单", Glyph = "" });
@@ -101,7 +103,10 @@ public sealed partial class MainViewModel : ObservableObject
             MenuItems.Add(NavigationEntry.Header("收藏的歌单"));
             foreach (var playlist in subscribed)
             {
-                MenuItems.Add(new NavigationEntry { Kind = NavigationKind.Playlist, Title = playlist.Name, Id = playlist.Id, Glyph = "" });
+                MenuItems.Add(new NavigationEntry
+                {
+                    Kind = NavigationKind.Playlist, Title = playlist.Name, Id = playlist.Id, Glyph = "", CoverUrl = playlist.CoverUrl
+                });
             }
         }
     }

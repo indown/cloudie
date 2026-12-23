@@ -66,6 +66,8 @@
 - App: the now-playing page covers the whole window, over the cover itself, enlarged and out of focus; lyrics run
   from behind the player to the top edge. It rises and sinks instead of appearing, and the player glides to the
   middle of the window while it is up. Notices are glass capsules above the player.
+- App: playlists in the sidebar lead with their covers instead of the list glyph, the created ones and the
+  subscribed ones alike; 我喜欢的音乐 keeps its heart.
 
 ### Fixed
 

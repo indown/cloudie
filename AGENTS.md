@@ -52,7 +52,9 @@ Notes for anyone (human or agent) continuing this code base.
 - The sidebar is a `ListView` over `MainViewModel.MenuItems`, not a NavigationView. Its selection follows the page
   (`MainWindow.Select`); headers are rows the window disables. A selection made in code is reported by
   `SelectionChanged` only after the list has loaded, long after `_suppressNavigation` is over, so the handler also
-  ignores the row of the page already showing (without that the home page opened twice at start-up).
+  ignores the row of the page already showing (without that the home page opened twice at start-up). A playlist
+  row leads with its cover instead of a glyph (`NavigationEntry.CoverUrl`, a template of its own in the selector);
+  我喜欢的音乐 keeps its heart.
 - The top 48 px (`TitleStrip`) are the window's caption: Windows takes every click there whatever XAML draws on top.
   Controls in that strip work only because `MainWindow.UpdateTitleBarRegions` hands their rectangles back as
   passthrough regions: a new control up there has to be added to `TitleBarControls`. Pages lend the window two

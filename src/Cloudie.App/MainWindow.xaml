@@ -83,11 +83,12 @@
                     </ListView.ItemContainerTransitions>
                     <ListView.ItemTemplateSelector>
                         <controls:NavigationItemTemplateSelector>
+                            <!-- Glyph and cover share one 24 px column, so every title starts on the same line. -->
                             <controls:NavigationItemTemplateSelector.ItemTemplate>
                                 <DataTemplate x:DataType="controls:NavigationEntry">
-                                    <Grid ColumnSpacing="12" Background="Transparent">
+                                    <Grid ColumnSpacing="10" Background="Transparent">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="20" />
+                                            <ColumnDefinition Width="24" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
                                         <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource CloudieAccentBrush}" />
@@ -95,6 +96,25 @@
                                     </Grid>
                                 </DataTemplate>
                             </controls:NavigationItemTemplateSelector.ItemTemplate>
+                            <!-- A playlist leads with its cover: a picture inside the glass, not glass of its own. Its corners are
+                                 concentric with the row's highlight: that one's 10, less the 6 px between the two. -->
+                            <controls:NavigationItemTemplateSelector.CoverTemplate>
+                                <DataTemplate x:DataType="controls:NavigationEntry">
+                                    <Grid ColumnSpacing="10" Background="Transparent">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="24" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="24" Height="24" CornerRadius="4" Background="{ThemeResource CloudieSurfaceElevatedBrush}">
+                                            <Grid>
+                                                <Image Source="{x:Bind Cover}" Stretch="UniformToFill" AutomationProperties.AccessibilityView="Raw" />
+                                                <Border CornerRadius="4" BorderBrush="{ThemeResource CloudieCoverRimBrush}" BorderThickness="1" />
+                                            </Grid>
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </controls:NavigationItemTemplateSelector.CoverTemplate>
                             <controls:NavigationItemTemplateSelector.HeaderTemplate>
                                 <DataTemplate x:DataType="controls:NavigationEntry">
                                     <TextBlock Text="{x:Bind Title}" FontSize="12" FontWeight="SemiBold" Margin="0,10,0,0"
