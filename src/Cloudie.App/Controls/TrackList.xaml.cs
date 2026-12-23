@@ -271,8 +271,8 @@ public sealed partial class TrackList : UserControl
     }
 
     /// <summary>
-    /// Remembers which row opened the shared menu, fills the "添加到歌单" submenu with the account's playlists
-    /// and shows "移除" / "心动模式" only where allowed.
+    /// Remembers which row opened the shared menu, names the like item for that row, fills the "添加到歌单"
+    /// submenu with the account's playlists and shows "移除" / "心动模式" only where allowed.
     /// </summary>
     private void RowMenu_Opening(object sender, object e)
     {
@@ -282,6 +282,11 @@ public sealed partial class TrackList : UserControl
         {
             switch (item)
             {
+                case MenuFlyoutItem { Tag: "like" } like:
+                    var liked = row?.IsLiked == true;
+                    like.Text = liked ? "取消喜欢" : "喜欢";
+                    like.Icon = new FontIcon { Glyph = liked ? "\uEA92" : "\uEB51" };
+                    break;
                 case MenuFlyoutSubItem { Tag: "add-to-playlist" } submenu:
                     FillAddToPlaylist(submenu, row);
                     break;

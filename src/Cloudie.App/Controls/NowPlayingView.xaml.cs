@@ -22,6 +22,8 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
     private const double WashOpacity = 0.92;
     /// <summary>The active line rests this far above the middle of the window: the player covers the bottom of it.</summary>
     private const double LyricsLift = 44;
+    /// <summary>Lines thin out as they cross this height on their way up, so none runs through the caption buttons or is cut by the window's edge.</summary>
+    private const double LyricsFadeLine = 28;
 
     public PlayerService Player { get; } = App.Services.Player;
     private readonly AccountService _account = App.Services.Account;
@@ -33,6 +35,7 @@ public sealed partial class NowPlayingView : UserControl, INotifyPropertyChanged
     public NowPlayingView()
     {
         InitializeComponent();
+        ScrollEdgeFade.Attach(LyricsList, LyricsFadeLine);
         Player.PropertyChanged += (sender, e) =>
         {
             switch (e.PropertyName)

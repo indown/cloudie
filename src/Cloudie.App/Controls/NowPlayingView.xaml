@@ -77,16 +77,16 @@
                                 <TextBlock Text="喜欢" />
                             </StackPanel>
                         </Button>
-                        <Border Style="{StaticResource GlassPanelStyle}" Background="{ThemeResource CloudieGlassControlBrush}" Height="36" CornerRadius="18" Padding="14,0"
-                                Visibility="{x:Bind SourceLabel, Mode=OneWay, Converter={StaticResource NullToVisibility}}">
-                            <TextBlock Text="{x:Bind SourceLabel, Mode=OneWay}" FontSize="12" VerticalAlignment="Center" />
-                        </Border>
+                        <!-- Where the audio comes from is something to read, not to press: text beside the button, no glass of its own. -->
+                        <TextBlock Text="{x:Bind SourceLabel, Mode=OneWay}" FontSize="12" Foreground="#99FFFFFF" VerticalAlignment="Center" Margin="6,0,0,0"
+                                   Visibility="{x:Bind SourceLabel, Mode=OneWay, Converter={StaticResource NullToVisibility}}" />
                     </StackPanel>
                 </StackPanel>
             </Grid>
 
             <!-- Lyrics column. The list cancels the padding above and below: lines come up from behind the player
-                 (whose glass blurs them) and leave under the caption strip, with no edge in between. -->
+                 (whose glass blurs them) and thin out as they reach the caption strip (ScrollEdgeFade, in code), so
+                 none meets an edge or runs through the caption buttons. -->
             <Grid Grid.Column="1">
                 <TextBlock Text="{x:Bind EmptyLyricsText, Mode=OneWay}" Foreground="#99FFFFFF" FontSize="18"
                            VerticalAlignment="Center" HorizontalAlignment="Center"

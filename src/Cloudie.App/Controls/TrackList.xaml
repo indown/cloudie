@@ -15,7 +15,8 @@
             <MenuFlyoutItem Text="下一首播放" Click="PlayNextMenu_Click">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8B4;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
-            <MenuFlyoutItem Text="喜欢 / 取消喜欢" Click="LikeMenu_Click">
+            <!-- Named for the row it opens on: 喜欢, or 取消喜欢 for a song already liked (RowMenu_Opening). -->
+            <MenuFlyoutItem Text="喜欢" Tag="like" Click="LikeMenu_Click">
                 <MenuFlyoutItem.Icon><FontIcon Glyph="&#xEB51;" /></MenuFlyoutItem.Icon>
             </MenuFlyoutItem>
             <MenuFlyoutSeparator />
@@ -76,7 +77,10 @@
                     <!-- x:Phase: the cover is requested only once a row has stayed long enough to reach phase 2, so dragging
                          the scrollbar past hundreds of rows does not queue hundreds of downloads ahead of the rows you land on. -->
                     <Border Grid.Column="1" Width="44" Height="44" CornerRadius="8" Background="{ThemeResource CloudieSurfaceElevatedBrush}">
-                        <Image Source="{x:Bind CoverUrl, Converter={StaticResource CoverUrl}, ConverterParameter=88}" Stretch="UniformToFill" x:Phase="2" />
+                        <Grid>
+                            <Image Source="{x:Bind CoverUrl, Converter={StaticResource CoverUrl}, ConverterParameter=88}" Stretch="UniformToFill" x:Phase="2" />
+                            <Border CornerRadius="8" BorderBrush="{ThemeResource CloudieCoverRimBrush}" BorderThickness="1" />
+                        </Grid>
                     </Border>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
                         <StackPanel Orientation="Horizontal" Spacing="6">

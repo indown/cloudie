@@ -14,6 +14,7 @@ public sealed partial class PlayerBar : UserControl, INotifyPropertyChanged
     public PlayerService Player { get; } = App.Services.Player;
     /// <summary>While the thumb is held, ticks must not snap it back to the playing position.</summary>
     private bool _scrubbing;
+    private ScrollEdgeFade? _queueFade;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -90,9 +91,10 @@ public sealed partial class PlayerBar : UserControl, INotifyPropertyChanged
 
     private void Queue_Click(object sender, RoutedEventArgs e) => FlyoutBase.ShowAttachedFlyout(Island);
 
-    /// <summary>The list exists only once the flyout is open, so the scroll waits for Opened.</summary>
+    /// <summary>The list exists only once the flyout is open, so the scroll waits for Opened, and so does the fade at its edges.</summary>
     private void QueueFlyout_Opened(object sender, object e)
     {
+        _queueFade ??= ScrollEdgeFade.Attach(QueueList);
         if (Player.CurrentTrack is { } track) QueueList.ScrollIntoView(track, ScrollIntoViewAlignment.Leading);
     }
 

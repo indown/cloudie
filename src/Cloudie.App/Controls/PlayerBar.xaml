@@ -2,7 +2,8 @@
 <UserControl
     x:Class="Cloudie.App.Controls.PlayerBar"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:Cloudie.Core.Netease.Models">
 
     <UserControl.Resources>
         <ResourceDictionary>
@@ -48,16 +49,32 @@
                     <TextBlock FontWeight="SemiBold" Margin="8,0,0,0">
                         <Run Text="播放队列" /><Run Text=" · " /><Run Text="{x:Bind Player.Queue.Count, Mode=OneWay}" /><Run Text=" 首" />
                     </TextBlock>
-                    <!-- The selection is the song playing now; clicking a row plays it, which moves the selection along. -->
+                    <!-- The selection is the song playing now (QueueItemStyle gives its name the tint); clicking a row plays
+                         it, which moves the selection along. The cover waits for phase 1, so a fling through a long queue
+                         does not fetch every cover on the way. -->
                     <ListView x:Name="QueueList" ItemsSource="{x:Bind Player.Queue.Items, Mode=OneWay}" MaxHeight="420" ShowsScrollingPlaceholders="False"
                               SelectionMode="Single" SelectedItem="{x:Bind Player.CurrentTrack, Mode=OneWay}"
-                              IsItemClickEnabled="True" ItemClick="Queue_ItemClick" AutomationProperties.Name="播放队列">
+                              IsItemClickEnabled="True" ItemClick="Queue_ItemClick" AutomationProperties.Name="播放队列"
+                              ItemContainerStyle="{StaticResource QueueItemStyle}">
                         <ListView.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Padding="0,5">
-                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding ArtistNames}" Style="{StaticResource SecondaryTextStyle}" />
-                                </StackPanel>
+                            <DataTemplate x:DataType="models:Track">
+                                <Grid ColumnSpacing="10" Background="Transparent">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="40" Height="40" CornerRadius="6" Background="{ThemeResource CloudieSurfaceElevatedBrush}">
+                                        <Grid>
+                                            <Image Source="{x:Bind Album.PicUrl, Converter={StaticResource CoverUrl}, ConverterParameter=80}" Stretch="UniformToFill"
+                                                   x:Phase="1" AutomationProperties.AccessibilityView="Raw" />
+                                            <Border CornerRadius="6" BorderBrush="{ThemeResource CloudieCoverRimBrush}" BorderThickness="1" />
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                        <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{x:Bind ArtistNames}" Style="{StaticResource SecondaryTextStyle}" />
+                                    </StackPanel>
+                                </Grid>
                             </DataTemplate>
                         </ListView.ItemTemplate>
                     </ListView>
@@ -83,7 +100,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <Border Width="52" Height="52" CornerRadius="14" Background="{ThemeResource CloudieSurfaceElevatedBrush}">
-                            <Image Source="{x:Bind Player.CurrentTrack.Album.PicUrl, Mode=OneWay, Converter={StaticResource CoverUrl}, ConverterParameter=112}" Stretch="UniformToFill" />
+                            <Grid>
+                                <Image Source="{x:Bind Player.CurrentTrack.Album.PicUrl, Mode=OneWay, Converter={StaticResource CoverUrl}, ConverterParameter=112}" Stretch="UniformToFill" />
+                                <Border CornerRadius="14" BorderBrush="{ThemeResource CloudieCoverRimBrush}" BorderThickness="1" />
+                            </Grid>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                             <TextBlock Text="{x:Bind Player.CurrentTrack.Name, Mode=OneWay}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />

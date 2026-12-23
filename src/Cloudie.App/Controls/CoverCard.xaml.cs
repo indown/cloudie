@@ -9,8 +9,9 @@ using Microsoft.UI.Xaml.Media;
 namespace Cloudie.App.Controls;
 
 /// <summary>
-/// A square cover with a title under it: songs, playlists, albums and charts on the browse pages. Hovering
-/// lifts the cover and shows a play disc; the GridView item around it draws no highlight of its own.
+/// A cover with a title under it: songs, playlists, albums and charts on the browse pages, and artists as a
+/// round one. Hovering lifts the cover and shows a play disc; the GridView item around it draws no highlight
+/// of its own.
 /// </summary>
 public sealed partial class CoverCard : UserControl
 {
@@ -41,6 +42,14 @@ public sealed partial class CoverCard : UserControl
     public static readonly DependencyProperty TitleLinesProperty = DependencyProperty.Register(
         nameof(TitleLines), typeof(int), typeof(CoverCard), new PropertyMetadata(1));
 
+    /// <summary>Centred under a round cover (an artist), left otherwise.</summary>
+    public static readonly DependencyProperty TitleAlignmentProperty = DependencyProperty.Register(
+        nameof(TitleAlignment), typeof(TextAlignment), typeof(CoverCard), new PropertyMetadata(TextAlignment.Left));
+
+    /// <summary>The play disc that fades in on hover; off for a card that stands for something no click will play, like an artist.</summary>
+    public static readonly DependencyProperty ShowPlayHintProperty = DependencyProperty.Register(
+        nameof(ShowPlayHint), typeof(bool), typeof(CoverCard), new PropertyMetadata(true));
+
     public static readonly DependencyProperty ImageSourceProperty = DependencyProperty.Register(
         nameof(ImageSource), typeof(ImageSource), typeof(CoverCard), new PropertyMetadata(null));
 
@@ -57,6 +66,8 @@ public sealed partial class CoverCard : UserControl
     public double HostSize { get => (double)GetValue(HostSizeProperty); private set => SetValue(HostSizeProperty, value); }
     public CornerRadius CornerRadius { get => (CornerRadius)GetValue(CornerRadiusProperty); set => SetValue(CornerRadiusProperty, value); }
     public int TitleLines { get => (int)GetValue(TitleLinesProperty); set => SetValue(TitleLinesProperty, value); }
+    public TextAlignment TitleAlignment { get => (TextAlignment)GetValue(TitleAlignmentProperty); set => SetValue(TitleAlignmentProperty, value); }
+    public bool ShowPlayHint { get => (bool)GetValue(ShowPlayHintProperty); set => SetValue(ShowPlayHintProperty, value); }
     public ImageSource? ImageSource { get => (ImageSource?)GetValue(ImageSourceProperty); private set => SetValue(ImageSourceProperty, value); }
 
     private void OnSizeChanged()

@@ -292,6 +292,45 @@
         </Setter>
     </Style>
 
+    <!--
+        Rows of the queue, a list inside a glass flyout. As in the sidebar, a rounded highlight and no accent bar; the
+        selected row is the song that is playing, so its name takes the tint. Concentric, too: the flyout's 24 less
+        its 12 px of padding for the row, and that less the 6 px around the cover for the cover.
+    -->
+    <Style x:Key="QueueItemStyle" TargetType="ListViewItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{ThemeResource CloudieTextPrimaryBrush}" />
+        <Setter Property="TabNavigation" Value="Local" />
+        <Setter Property="Padding" Value="6,0,10,0" />
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <ListViewItemPresenter x:Name="Root" ContentTransitions="{TemplateBinding ContentTransitions}"
+                                           Control.IsTemplateFocusTarget="True" FocusVisualMargin="{TemplateBinding FocusVisualMargin}"
+                                           SelectionCheckMarkVisualEnabled="False" SelectionIndicatorVisualEnabled="False"
+                                           PointerOverBackground="{ThemeResource CloudieRowHoverBrush}"
+                                           PressedBackground="{ThemeResource CloudieRowPressedBrush}"
+                                           SelectedBackground="{ThemeResource CloudieSelectionBrush}"
+                                           SelectedPointerOverBackground="{ThemeResource CloudieSelectionBrush}"
+                                           SelectedPressedBackground="{ThemeResource CloudieRowHoverBrush}"
+                                           PointerOverForeground="{ThemeResource CloudieTextPrimaryBrush}"
+                                           SelectedForeground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                           ContentMargin="{TemplateBinding Padding}"
+                                           HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                           CornerRadius="12" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Card grids: the item container draws no highlight; the CoverCard inside shows its own hover state. -->
     <Style x:Key="CardItemStyle" TargetType="GridViewItem">
         <Setter Property="Margin" Value="0,0,0,6" />

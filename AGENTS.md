@@ -55,6 +55,12 @@ Notes for anyone (human or agent) continuing this code base.
   ignores the row of the page already showing (without that the home page opened twice at start-up). A playlist
   row leads with its cover instead of a glyph (`NavigationEntry.CoverUrl`, a template of its own in the selector);
   我喜欢的音乐 keeps its heart.
+- A list with no flat colour behind it (the sidebar and the queue flyout, which scroll *inside* glass, and the
+  lyrics over the cover) has nothing to dissolve into, and WinUI has no opacity mask: `ScrollEdgeFade` thins out
+  the rows themselves, each by how much of it lies beyond the top or bottom edge of its list. The queue's rows
+  are `QueueItemStyle` (Theme.xaml): a rounded highlight like the sidebar's, and the tint on the name of the song
+  that is playing. A cover anywhere carries a 1 px `CloudieCoverRimBrush` hairline over its edge, or a white
+  cover has no outline on a light surface.
 - The top 48 px (`TitleStrip`) are the window's caption: Windows takes every click there whatever XAML draws on top.
   Controls in that strip work only because `MainWindow.UpdateTitleBarRegions` hands their rectangles back as
   passthrough regions: a new control up there has to be added to `TitleBarControls`. Pages lend the window two

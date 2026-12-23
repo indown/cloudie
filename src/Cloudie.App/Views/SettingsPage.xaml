@@ -84,19 +84,30 @@
                 <ToggleSwitch IsOn="{x:Bind ViewModel.IsNavidromeEnabled, Mode=TwoWay}" OnContent="开" OffContent="关" />
                 <toolkit:SettingsExpander.ItemTemplate>
                     <DataTemplate x:DataType="vm:SubsonicServerViewModel">
+                        <!-- The switch and one action per row; what a server needs once in a while (编辑, 上移, 删除) is behind 更多,
+                             so a row is not a line of five controls. -->
                         <toolkit:SettingsCard Header="{x:Bind Title, Mode=OneWay}" Description="{x:Bind Detail, Mode=OneWay}">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ToggleSwitch IsOn="{x:Bind Enabled, Mode=TwoWay}" OnContent="开" OffContent="关" />
                                 <Button Content="测试" Command="{x:Bind TestCommand}" />
-                                <Button Content="编辑" Click="EditServer_Click" Tag="{x:Bind Server, Mode=OneWay}" />
-                                <Button Content="上移" Command="{x:Bind MoveUpCommand}" IsEnabled="{x:Bind CanMoveUp, Mode=OneWay}" />
-                                <Button Content="删除" Command="{x:Bind RemoveCommand}" />
+                                <Button Width="32" Height="32" Padding="0" Click="ServerMore_Click" Tag="{x:Bind}"
+                                        ToolTipService.ToolTip="更多" AutomationProperties.Name="更多">
+                                    <FontIcon Glyph="&#xE712;" FontSize="14" />
+                                </Button>
                             </StackPanel>
                         </toolkit:SettingsCard>
                     </DataTemplate>
                 </toolkit:SettingsExpander.ItemTemplate>
+                <!-- The footer is not one of the expander's items, so their look does not reach it: left alone it is a card
+                     inside the card, with its text 58 px left of theirs. It gets the row's indent and hairline instead, and
+                     the group's bottom corners. -->
                 <toolkit:SettingsExpander.ItemsFooter>
-                    <toolkit:SettingsCard Header="添加服务器" Description="填写地址、用户名和密码，可先测试连接再保存" IsClickEnabled="True" Click="AddServer_Click" />
+                    <toolkit:SettingsCard Header="添加服务器" Description="填写地址、用户名和密码，可先测试连接再保存" IsClickEnabled="True" Click="AddServer_Click"
+                                          MinHeight="52" Padding="58,8,16,8" BorderThickness="0,1,0,0" CornerRadius="0,0,16,16">
+                        <toolkit:SettingsCard.ActionIcon>
+                            <FontIcon Glyph="&#xE710;" />
+                        </toolkit:SettingsCard.ActionIcon>
+                    </toolkit:SettingsCard>
                 </toolkit:SettingsExpander.ItemsFooter>
             </toolkit:SettingsExpander>
 

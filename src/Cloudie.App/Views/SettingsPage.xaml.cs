@@ -1,7 +1,7 @@
 using Cloudie.App.ViewModels;
-using Cloudie.Core.Unblock;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 
 namespace Cloudie.App.Views;
 
@@ -28,13 +28,28 @@ public sealed partial class SettingsPage : Page
     }
 
     /// <summary>
-    /// The 编辑 button of a server row. The entry rides in the button's Tag: the expander's ItemsRepeater does not
-    /// set DataContext on an x:Bind template, so the data context is empty here.
+    /// 更多 on a server row: 编辑, 上移 and 删除 as a menu under the button. The row rides in the button's Tag: the
+    /// expander's ItemsRepeater does not set DataContext on an x:Bind template, so the data context is empty here.
     /// </summary>
-    private async void EditServer_Click(object sender, RoutedEventArgs e)
+    private void ServerMore_Click(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.Tag is not SubsonicServer server) return;
-        if (await SubsonicServerDialog.PromptAsync(XamlRoot, server) is { } edited) ViewModel.SaveServer(edited);
+        if (sender is not FrameworkElement { Tag: SubsonicServerViewModel row } button) return;
+        var edit = new MenuFlyoutItem { Text = "编辑", Icon = new FontIcon { Glyph = "\uE70F" } };
+        edit.Click += async (_, _) =>
+        {
+            if (await SubsonicServerDialog.PromptAsync(XamlRoot, row.Server) is { } edited) ViewModel.SaveServer(edited);
+        };
+        // Click rather than Command: a command would switch the item back on, and the first server cannot move up.
+        var moveUp = new MenuFlyoutItem { Text = "上移", Icon = new FontIcon { Glyph = "\uE74A" }, IsEnabled = row.CanMoveUp };
+        moveUp.Click += (_, _) => row.MoveUpCommand.Execute(null);
+        var remove = new MenuFlyoutItem { Text = "删除", Icon = new FontIcon { Glyph = "\uE74D" } };
+        remove.Click += (_, _) => row.RemoveCommand.Execute(null);
+        var menu = new MenuFlyout { Placement = FlyoutPlacementMode.BottomEdgeAlignedRight };
+        menu.Items.Add(edit);
+        menu.Items.Add(moveUp);
+        menu.Items.Add(new MenuFlyoutSeparator());
+        menu.Items.Add(remove);
+        menu.ShowAt(button);
     }
 
     private async void SourceLogin_Click(object sender, RoutedEventArgs e)

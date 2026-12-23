@@ -129,6 +129,8 @@ public sealed partial class MainWindow : Window
         };
         ViewModel.PropertyChanged += OnViewModelChanged;
         ViewModel.Player.PropertyChanged += OnPlayerChanged;
+        // Rows fade out where they leave the list, under the wordmark and above the account.
+        ScrollEdgeFade.Attach(NavList);
         ViewModel.Load();
         _selectedEntry = Find(NavigationKind.Home, 0);
         Select(_selectedEntry);

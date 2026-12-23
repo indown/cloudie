@@ -68,6 +68,16 @@
   middle of the window while it is up. Notices are glass capsules above the player.
 - App: playlists in the sidebar lead with their covers instead of the list glyph, the created ones and the
   subscribed ones alike; 我喜欢的音乐 keeps its heart.
+- App: a second pass over the interface against the Liquid Glass guidance. Where a list has no flat colour behind
+  it (the sidebar and the queue inside their glass, the lyrics over the cover) its rows thin out as they leave
+  instead of being cut in half under the wordmark, above the account or by the window's edge. The queue's rows
+  get covers, a rounded highlight and the tint on the song that is playing (they were stock list rows with the
+  accent bar). A Navidrome server in Settings is a switch, 测试 and a 更多 menu (编辑 / 上移 / 删除) instead of
+  five controls in a row, and 添加服务器 closes the group as one of its rows rather than as a card inside the
+  card. Artists in search results are round cover cards that answer the pointer like the albums and playlists
+  beside them. On the now-playing page the audio source is text beside 喜欢 (it was a second glass capsule, which
+  read as a button). Covers carry a hairline rim, so a white cover keeps its outline on a light page. A song's
+  menu says 喜欢 or 取消喜欢 for the song it opened on.
 
 ### Fixed
 

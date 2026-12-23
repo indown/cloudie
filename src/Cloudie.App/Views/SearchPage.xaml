@@ -23,13 +23,11 @@
             <GridView ItemsSource="{x:Bind ViewModel.Artists, Mode=OneWay}" SelectionMode="None" IsItemClickEnabled="True" ItemClick="Artist_ItemClick"
                       ItemContainerStyle="{StaticResource CardItemStyle}" Margin="-4,0,0,0">
                 <GridView.ItemTemplate>
+                    <!-- A round cover card, so an artist answers the pointer like the albums and playlists below; no play
+                         disc, since the card opens the artist's page. -->
                     <DataTemplate x:DataType="models:ArtistSummary">
-                        <StackPanel Width="120" Spacing="6" Margin="0,0,8,12" HorizontalAlignment="Center">
-                            <Border Width="100" Height="100" CornerRadius="50" Background="{ThemeResource CloudieSurfaceElevatedBrush}">
-                                <Image Source="{x:Bind ImageUrl, Converter={StaticResource CoverUrl}, ConverterParameter=200}" Stretch="UniformToFill" />
-                            </Border>
-                            <TextBlock Text="{x:Bind Name}" FontSize="13" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
+                        <controls:CoverCard Size="112" CornerRadius="56" ImageUrl="{x:Bind ImageUrl}" Title="{x:Bind Name}" TitleAlignment="Center"
+                                            ShowPlayHint="False" Margin="0,0,8,8" />
                     </DataTemplate>
                 </GridView.ItemTemplate>
             </GridView>
