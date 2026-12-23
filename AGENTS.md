@@ -80,6 +80,9 @@ Notes for anyone (human or agent) continuing this code base.
   queue) and stand down when the focus is inside the tree (`FocusIsInContent`), or a song would be skipped twice.
   Text fields keep Ctrl+arrows for moving by words. The other accelerators (Space, Ctrl+L, Ctrl+F, Esc) are keys no
   slider wants.
+- List rows and cards are read out by UI Automation through their item's `ToString()` (WinUI's default; the item
+  template does not count). Every model that is shown in a list overrides it (`Track`, `TrackRow`, the summaries,
+  `NavigationEntry`), or a screen reader says the class name for each row; `ui tree` shows what it would say.
 - Spacing keeps a few lines: in the sidebar everything leading (wordmark tile, icons, covers, the avatar's centre)
   sits in one 24 px column and every text starts on the same line after it; in the player the cover and the last
   button's box are both 12 px from the island's ends, as the cover is from its top and bottom; a row's duration is

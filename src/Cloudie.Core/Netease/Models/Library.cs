@@ -42,6 +42,9 @@ public sealed class PlaylistSummary
     [JsonIgnore] public long Plays => PlayCount ?? 0;
     /// <summary>The account's own "我喜欢的音乐" list (specialType 5).</summary>
     [JsonIgnore] public bool IsFavorites => SpecialType == 5;
+
+    /// <summary>The name: what UI Automation reads for the card (see <see cref="Track.ToString"/>).</summary>
+    public override string ToString() => Name;
 }
 
 public sealed class TrackIdRef
@@ -84,6 +87,9 @@ public sealed class AlbumSummary
     [JsonIgnore] public IReadOnlyList<ArtistRef> Credits => Artists is { Count: > 0 } ? Artists : Artist is not null ? [Artist] : [];
     [JsonIgnore] public DateTimeOffset? PublishDate => PublishTime > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(PublishTime) : null;
     [JsonIgnore] public string PublishYear => PublishDate?.Year.ToString() ?? string.Empty;
+
+    /// <summary>"专辑 - 歌手": what UI Automation reads for the card (see <see cref="Track.ToString"/>).</summary>
+    public override string ToString() => ArtistName.Length > 0 ? $"{Name} - {ArtistName}" : Name;
 }
 
 public sealed class ArtistSummary
@@ -99,6 +105,9 @@ public sealed class ArtistSummary
     [JsonPropertyName("alias")] public List<string>? Alias { get; init; }
 
     [JsonIgnore] public string? ImageUrl => Cover ?? PicUrl ?? Img1v1Url;
+
+    /// <summary>The name: what UI Automation reads for the card (see <see cref="Track.ToString"/>).</summary>
+    public override string ToString() => Name;
 }
 
 public sealed class SongUrlData
@@ -178,4 +187,7 @@ public sealed class ToplistItem
     [JsonPropertyName("coverImgUrl")] public string? CoverImgUrl { get; init; }
     [JsonPropertyName("updateFrequency")] public string? UpdateFrequency { get; init; }
     [JsonPropertyName("description")] public string? Description { get; init; }
+
+    /// <summary>The name: what UI Automation reads for the card (see <see cref="Track.ToString"/>).</summary>
+    public override string ToString() => Name;
 }

@@ -51,6 +51,9 @@ public sealed partial class TrackRow(Track track, TrackPlayability playability, 
     public double Opacity => IsGray && !App.Services.Settings.UnblockEnabled ? 0.6 : 1.0;
     [ObservableProperty] public partial bool IsLiked { get; set; }
     [ObservableProperty] public partial bool IsCurrent { get; set; }
+
+    /// <summary>What UI Automation reads for the row: a screen reader said the class name for every song.</summary>
+    public override string ToString() => Track.ToString();
 }
 
 public sealed partial class TrackListViewModel : ObservableObject

@@ -53,6 +53,12 @@ public sealed class Track
     [JsonIgnore] public bool NoCopyright => NoCopyrightRcmd is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) };
     [JsonIgnore] public bool IsCloud => Pc is { ValueKind: not (JsonValueKind.Null or JsonValueKind.Undefined) };
 
+    /// <summary>
+    /// "歌名 - 歌手". A list shows the song through a template, but what UI Automation (a screen reader) reads for
+    /// the row or the card is this: left alone it was the class name, for every song.
+    /// </summary>
+    public override string ToString() => ArtistNames.Length > 0 ? $"{Name} - {ArtistNames}" : Name;
+
     /// <summary>Mirrors YesPlayMusic's decision chain, with the VIP check covering 黑胶 SVIP.</summary>
     public TrackPlayability GetPlayability(TrackPrivilege? privilege, bool isLoggedIn, int vipType)
     {

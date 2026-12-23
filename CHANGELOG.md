@@ -119,6 +119,10 @@
 - App: starting 私人 FM left the focus on 不喜欢, the next control in line once 开始收听 was gone. A focused button
   takes Space before the window's play / pause shortcut does, so Space after a click on 开始收听 would have told
   NetEase to drop the song instead of pausing it; the focus goes to the page's play / pause button.
+- App: song rows, cards and queue rows were announced by a screen reader as their class name
+  (`Cloudie.App.ViewModels.TrackRow`, for every song). They are named for what they show: 歌名 - 歌手 for a song,
+  the name for a playlist, an artist or a chart, 专辑 - 歌手 for an album. The three buttons of a list's header
+  (播放全部, 收藏歌单 / 已收藏, 心动模式) had no name at all and have one now. 154 unit tests.
 - App: the keyboard focus ring of the scrubber ran across the foot of the play button and ended a pixel from the
   two times; it is drawn around the track. A card no longer lifts its cover and shows its play disc while the
   pointer is on an artist's name under it, where a click goes to the artist. A list's header shows its

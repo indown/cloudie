@@ -82,6 +82,19 @@ public class ModelsTests
     }
 
     [Fact]
+    public void List_items_name_themselves_for_ui_automation()
+    {
+        // A list row or a card is read out by its item's ToString; the default would be the class name.
+        var track = NeteaseClient.Decode<Track>("""{"id":1,"name":"布拉格广场","ar":[{"id":2,"name":"蔡依林"},{"id":3,"name":"周杰伦"}]}""");
+        Assert.Equal("布拉格广场 - 蔡依林 / 周杰伦", track.ToString());
+        Assert.Equal("无名曲", NeteaseClient.Decode<Track>("""{"id":1,"name":"无名曲"}""").ToString());
+        Assert.Equal("自传 - 五月天", NeteaseClient.Decode<AlbumSummary>("""{"id":1,"name":"自传","artist":{"id":2,"name":"五月天"}}""").ToString());
+        Assert.Equal("华语经典", new PlaylistSummary { Name = "华语经典" }.ToString());
+        Assert.Equal("五月天", new ArtistSummary { Name = "五月天" }.ToString());
+        Assert.Equal("飙升榜", new ToplistItem { Name = "飙升榜" }.ToString());
+    }
+
+    [Fact]
     public void An_album_is_credited_to_its_artists_list_or_else_to_its_single_artist()
     {
         var both = NeteaseClient.Decode<AlbumSummary>(
