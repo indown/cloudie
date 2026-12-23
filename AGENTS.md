@@ -15,11 +15,15 @@ Notes for anyone (human or agent) continuing this code base.
   (`%USERPROFILE%\.dotnet`, installed with `dotnet-install.ps1`; a UNC `\\wsl.localhost` path would not build),
   `run` starts the Debug exe on the desktop, `shot <name> [delayMs]` captures the window to
   `/tmp/cloudie-shots/<name>.png`, `ui invoke|click|keys|type|tree` drives it through UI Automation (icon buttons
-  carry `AutomationProperties.Name`, so `ui invoke "下一首"` works), `log` tails the app log, `test` runs the Core
-  tests with the Linux SDK in `~/.dotnet`. `run` kills a running Cloudie first, so the developer's own instance
-  goes down with it. Environment variables only reach the Windows process through `WSLENV`; to make every
-  NetEase call fail (error bars, retry buttons): `WSLENV=HTTPS_PROXY:HTTP_PROXY HTTPS_PROXY=http://127.0.0.1:9
-  HTTP_PROXY=http://127.0.0.1:9 scripts/wsl-dev.sh run`.
+  carry `AutomationProperties.Name`, so `ui invoke "下一首"` works; where a name occurs twice the element that can
+  be invoked or selected is taken, pointer actions refuse a point outside the window, `ui hover x y` walks the
+  pointer in to exactly that point, `ui value "音量" 0` sets a slider, `ui toggle "同步听歌记录" off` a switch,
+  `ui focus "音量" "^{RIGHT}"` puts the keyboard focus on a control and sends keys to it, and `ui rawkeys` sends
+  them to whatever has the focus, e.g. inside an open flyout), `log` tails the app
+  log, `test` runs the Core tests with the Linux SDK in `~/.dotnet`. `run` kills a running Cloudie first, so the
+  developer's own instance goes down with it. Environment variables only reach the Windows process through
+  `WSLENV`; to make every NetEase call fail (error bars, retry buttons): `WSLENV=HTTPS_PROXY:HTTP_PROXY
+  HTTPS_PROXY=http://127.0.0.1:9 HTTP_PROXY=http://127.0.0.1:9 scripts/wsl-dev.sh run`.
 - Design reference: Kumone (https://github.com/missuo/kumone, LGPL-3.0) for the feature scope, but no code is copied
   from it: Cloudie is MIT, so keep it that way — reimplement from the NetEase API behaviour, never port. The visual
   language is Apple's Liquid Glass guidance (https://developer.apple.com/documentation/technologyoverviews/liquid-glass
@@ -132,6 +136,11 @@ Notes for anyone (human or agent) continuing this code base.
   let through whoever started it, while a background process that has been running for a while is refused. It was
   verified with a small topmost window that clicked its own button (so it was the foreground process with the last
   input, as Explorer is on a double-click) and started the exe from that click.
+- Testing anything that plays, on a machine where the app is somebody's player: copy `settings.json`, `queue.json`
+  and `playback.json` out of the data directory, then `ui toggle "同步听歌记录" off` (on the settings page) and
+  `ui value "音量" 0` before the first song, so nothing is heard and nothing reaches the account's listening
+  history; afterwards stop the app and copy the three files back. 不喜欢 on the FM page writes to the account
+  whatever the switches say: check where the focus is (`ui rawkeys ""` prints it) before sending Enter or Space.
 - Settings, cookies and the log live in `%LOCALAPPDATA%\Cloudie` (`AppPaths`), not in ApplicationData, so the app
   runs unpackaged; `.github/workflows/build.yml` publishes unpackaged self-contained zips for x64 and ARM64 on every
   push and is the quickest way to compile the WinUI project without a Windows machine.

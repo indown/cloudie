@@ -11,6 +11,12 @@
 #   -Action resize -X 1200 -Y 750        resize the window to physical pixels (position unchanged)
 #   -Action scroll -X 100 -Y 200 -Value -5   mouse-wheel at a window-relative point (negative = down, in notches)
 #   -Action sscroll -X 100 -Y 200 -Value -5  the same with Shift held (sideways scrolling of a strip)
+#   -Action value -Name "音量" -Value 0     set a slider (any range control) by name; prints the value it had
+#   -Action toggle -Name "同步听歌记录" -Value off   switch a toggle (switch, check box) on or off by name; prints what it was
+#   -Action focus -Name "音量" [-Keys "^{RIGHT}"]   give keyboard focus to the first focusable element of that name, then
+#                                            send keys to it (SendKeys syntax); prints what has focus before and after
+#   -Action rawkeys -Keys "^{RIGHT}"         send keys to whatever has focus now, e.g. inside an open flyout (keys would
+#                                            first move the focus to the window)
 #   -Action tree [-Depth 6]              print the automation tree (control type, name, class)
 param(
     [string]$Process = "Cloudie",
@@ -53,7 +59,13 @@ $hwnd = $proc.MainWindowHandle
 Start-Sleep -Milliseconds 150
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
 # A background process may be refused SetForegroundWindow; UIA focus gets keyboard input to the app anyway.
-if ($Action -ne "tree") { try { $root.SetFocus(); Start-Sleep -Milliseconds 150 } catch {} }
+# Not for the actions that are about where the focus already is (or is about to be put).
+if ($Action -notin "tree", "focus", "rawkeys") { try { $root.SetFocus(); Start-Sleep -Milliseconds 150 } catch {} }
+
+function Describe-Focus() {
+    $focused = [System.Windows.Automation.AutomationElement]::FocusedElement
+    return "$($focused.Current.ControlType.ProgrammaticName -replace 'ControlType\.', '') '$($focused.Current.Name)' [$($focused.Current.ClassName)]"
+}
 
 function Click-Point([int]$sx, [int]$sy, [bool]$right = $false) {
     [void][Native]::SetCursorPos($sx, $sy)
@@ -71,6 +83,14 @@ function Window-Rect() {
     $rect = New-Object Native+RECT
     [void][Native]::DwmGetWindowAttribute($hwnd, 9, [ref]$rect, [System.Runtime.InteropServices.Marshal]::SizeOf($rect))
     return $rect
+}
+
+# Pointer actions take window-relative pixels. A point outside the window would land on whatever lies beside it
+# (the desktop, another app), so it is refused instead.
+function Assert-Inside([int]$px, [int]$py) {
+    $rect = Window-Rect
+    $w = $rect.Right - $rect.Left; $h = $rect.Bottom - $rect.Top
+    if ($px -lt 0 -or $py -lt 0 -or $px -ge $w -or $py -ge $h) { throw "$px,$py is outside the window (${w}x${h})" }
 }
 
 function Write-Tree($element, $depth, $indent) {
@@ -91,21 +111,31 @@ switch ($Action) {
     "tree" { Write-Tree $root $Depth "" }
     "invoke" {
         $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $Name)
-        $element = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
-        if (-not $element) { throw "no element named '$Name'" }
+        # Several elements can share a name (a sidebar row and a section title on the page): the one that can be
+        # invoked or selected wins, a plain text is only clicked when nothing else carries the name.
+        $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)
+        if ($all.Count -eq 0) { throw "no element named '$Name'" }
         $pattern = $null
-        if ($element.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) { $pattern.Invoke(); Write-Output "invoked '$Name'"; break }
-        if ($element.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) { $pattern.Select(); Write-Output "selected '$Name'"; break }
+        foreach ($candidate in $all) {
+            if ($candidate.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) { $pattern.Invoke(); Write-Output "invoked '$Name'"; return }
+        }
+        foreach ($candidate in $all) {
+            if ($candidate.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$pattern)) { $pattern.Select(); Write-Output "selected '$Name'"; return }
+        }
+        $element = $all | Where-Object { -not $_.Current.IsOffscreen } | Select-Object -First 1
+        if (-not $element) { throw "'$Name' is off screen and cannot be invoked" }
         $rect = $element.Current.BoundingRectangle
         Click-Point ([int]($rect.Left + $rect.Width / 2)) ([int]($rect.Top + $rect.Height / 2))
         Write-Output "clicked '$Name' at $([int]$rect.Left),$([int]$rect.Top) $([int]$rect.Width)x$([int]$rect.Height)"
     }
     "click" {
+        Assert-Inside $X $Y
         $rect = Window-Rect
         Click-Point ($rect.Left + $X) ($rect.Top + $Y)
         Write-Output "clicked $X,$Y"
     }
     { $_ -in "scroll", "sscroll" } {
+        Assert-Inside $X $Y
         $rect = Window-Rect
         [void][Native]::SetCursorPos($rect.Left + $X, $rect.Top + $Y)
         Start-Sleep -Milliseconds 60
@@ -117,13 +147,16 @@ switch ($Action) {
         Write-Output "$(if ($shift) { 'shift-' })scrolled $Value at $X,$Y"
     }
     "hover" {
+        Assert-Inside $X $Y
         $rect = Window-Rect
         # SetCursorPos alone does not reach WinUI's pointer input, and enter/leave needs a path that crosses the
-        # element's edge: start 48 px up-left and walk in with injected relative moves.
-        [void][Native]::SetCursorPos($rect.Left + $X - 48, $rect.Top + $Y - 48)
-        Start-Sleep -Milliseconds 40
-        for ($i = 0; $i -lt 8; $i++) {
-            [Native]::mouse_event(0x0001, 6, 6, 0, [UIntPtr]::Zero)
+        # element's edge: start 48 px up-left and walk in. The steps are injected absolute moves (0..65535 across
+        # the primary display): relative ones go through Windows' pointer acceleration and ended several pixels
+        # off, which a cover card forgave and a line of text did not.
+        $sw = [Native]::GetSystemMetrics(0); $sh = [Native]::GetSystemMetrics(1)
+        for ($i = 0; $i -le 8; $i++) {
+            $px = $rect.Left + $X - 48 + 6 * $i; $py = $rect.Top + $Y - 48 + 6 * $i
+            [Native]::mouse_event(0x8001, [int]($px * 65535 / $sw), [int]($py * 65535 / $sh), 0, [UIntPtr]::Zero)
             Start-Sleep -Milliseconds 15
         }
         Start-Sleep -Milliseconds 200
@@ -133,6 +166,8 @@ switch ($Action) {
         # -X/-Y start, -Value "x2,y2" end: press, move in 24 steps, release.
         $rect = Window-Rect
         $end = $Value.Split(",") | ForEach-Object { [int]$_ }
+        Assert-Inside $X $Y
+        Assert-Inside $end[0] $end[1]
         # Injected absolute moves (0..65535 across the primary display): SetCursorPos while the button is held
         # does not count as pointer movement for WinUI.
         $sw = [Native]::GetSystemMetrics(0); $sh = [Native]::GetSystemMetrics(1)
@@ -152,6 +187,7 @@ switch ($Action) {
         Write-Output "dragged $X,$Y -> $($end[0]),$($end[1])"
     }
     "dblclick" {
+        Assert-Inside $X $Y
         $rect = Window-Rect
         Click-Point ($rect.Left + $X) ($rect.Top + $Y)
         Start-Sleep -Milliseconds 80
@@ -159,6 +195,7 @@ switch ($Action) {
         Write-Output "double-clicked $X,$Y"
     }
     "rclick" {
+        Assert-Inside $X $Y
         $rect = Window-Rect
         Click-Point ($rect.Left + $X) ($rect.Top + $Y) $true
         Write-Output "right-clicked $X,$Y"
@@ -188,6 +225,57 @@ switch ($Action) {
         Start-Sleep -Milliseconds 300
         $after = Window-Rect
         Write-Output "resized to $($after.Right - $after.Left)x$($after.Bottom - $after.Top)"
+    }
+    "value" {
+        $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $Name)
+        $pattern = $null
+        foreach ($candidate in $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)) {
+            if ($candidate.TryGetCurrentPattern([System.Windows.Automation.RangeValuePattern]::Pattern, [ref]$pattern)) {
+                $before = $pattern.Current.Value
+                $pattern.SetValue([double]$Value)
+                Write-Output "'$Name' $before -> $Value"
+                return
+            }
+        }
+        throw "no range control named '$Name'"
+    }
+    "toggle" {
+        $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $Name)
+        $pattern = $null
+        foreach ($candidate in $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)) {
+            if ($candidate.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$pattern)) {
+                $before = $pattern.Current.ToggleState
+                $want = if ($Value -in "on", "1", "true") { "On" } elseif ($Value -in "off", "0", "false") { "Off" } else { $null }
+                if (-not $want -or "$before" -ne $want) { $pattern.Toggle(); Start-Sleep -Milliseconds 200 }
+                Write-Output "'$Name' $before -> $($pattern.Current.ToggleState)"
+                return
+            }
+        }
+        throw "no toggle named '$Name'"
+    }
+    "focus" {
+        # Keys go to whatever has keyboard focus; this puts the focus where the test needs it (a slider, a row) first.
+        $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $Name)
+        $target = $null
+        foreach ($candidate in $root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $condition)) {
+            if ($candidate.Current.IsKeyboardFocusable -and -not $candidate.Current.IsOffscreen) { $target = $candidate; break }
+        }
+        if (-not $target) { throw "nothing focusable named '$Name'" }
+        $target.SetFocus()
+        Start-Sleep -Milliseconds 250
+        Write-Output "focus on $(Describe-Focus)"
+        if ($Keys) {
+            [System.Windows.Forms.SendKeys]::SendWait($Keys)
+            Start-Sleep -Milliseconds 250
+            Write-Output "sent $Keys; focus on $(Describe-Focus)"
+        }
+    }
+    "rawkeys" {
+        # Like keys, but the focus stays where it is (keys first puts it on the window): for a flyout or a dialog that is open.
+        Write-Output "focus on $(Describe-Focus)"
+        [System.Windows.Forms.SendKeys]::SendWait($Keys)
+        Start-Sleep -Milliseconds 250
+        Write-Output "sent $Keys; focus on $(Describe-Focus)"
     }
     "keys" { [System.Windows.Forms.SendKeys]::SendWait($Keys); Write-Output "sent $Keys" }
     "type" {

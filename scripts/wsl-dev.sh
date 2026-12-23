@@ -8,7 +8,11 @@
 #   scripts/wsl-dev.sh shot [name] [delayMs] [x,y,w,h]   capture the Cloudie window to /tmp/cloudie-shots/<name>.png (crop = 2x zoom)
 #   scripts/wsl-dev.sh ui <args...>            drive the window: ui invoke "每日推荐" | ui click 100 200 | ui rclick 100 200 |
 #                                              ui keys "^l" | ui type "text" | ui select ComboBox 1 "深色" | ui resize 1200 750 | ui tree |
-#                                              ui scroll x y -3 | ui sscroll x y -3 (Shift held: sideways)
+#                                              ui scroll x y -3 | ui sscroll x y -3 (Shift held: sideways) | ui value "音量" 0 |
+#                                              ui toggle "同步听歌记录" off | ui focus "音量" "^{RIGHT}" (focus it, then send keys) |
+#                                              ui rawkeys "^{RIGHT}" (keys to whatever has focus, e.g. in an open flyout)
+#   scripts/wsl-dev.sh ink <name> x|y x0 y0 x1 y1 [threshold] [gap]   where the ink is in a band of that screenshot: measured
+#                                              edges for alignment and spacing checks (see scripts/png-ink.py)
 #   scripts/wsl-dev.sh log [n]                 tail the app log in %LOCALAPPDATA%\Cloudie
 #   scripts/wsl-dev.sh stderr [n]              tail what the app wrote to stderr (crash traces)
 #   scripts/wsl-dev.sh test                    run the Core tests with the Linux SDK (~/.dotnet)
@@ -71,10 +75,17 @@ cmd_ui() {
     click|rclick|dblclick|resize|hover) args=(-X "$1" -Y "$2") ;;
     scroll|sscroll|drag) args=(-X "$1" -Y "$2" -Value "$3") ;;
     select) args=(-Type "$1" -Index "$2" -Value "$3") ;;
-    keys|type) args=(-Keys "$1") ;;
+    value|toggle) args=(-Name "$1" -Value "${2:-}") ;;
+    focus) args=(-Name "$1" -Keys "${2:-}") ;;
+    keys|type|rawkeys) args=(-Keys "$1") ;;
     tree) args=(-Depth "${1:-8}") ;;
   esac
   (cd "$WIN_HOME" && powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$(win_path "$REPO/scripts/win-ui.ps1")" -Process Cloudie -Action "$action" "${args[@]}" 2>&1 | tr -d '\r')
+}
+
+cmd_ink() {
+  local name="$2"; shift 2
+  python3 -I "$REPO/scripts/png-ink.py" "$SHOTS/$name.png" "$@"
 }
 
 cmd_stderr() {
@@ -96,8 +107,9 @@ case "${1:-}" in
   stop) cmd_stop ;;
   shot) cmd_shot "$@" ;;
   ui) cmd_ui "$@" ;;
+  ink) cmd_ink "$@" ;;
   log) cmd_log "$@" ;;
   stderr) cmd_stderr "$@" ;;
   test) cmd_test ;;
-  *) sed -n '2,12p' "$0"; exit 1 ;;
+  *) sed -n '2,19p' "$0"; exit 1 ;;
 esac
