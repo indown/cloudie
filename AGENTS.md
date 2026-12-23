@@ -71,6 +71,15 @@ Notes for anyone (human or agent) continuing this code base.
   plays the row). `LinkText` is a `LinePanel`, which is what a line of several elements should be instead of a
   horizontal StackPanel: that one offers every child endless width, so a long song name never trimmed and was cut
   off mid-letter.
+- Shortcuts made of arrow keys (Alt+Left / Alt+Right for back and forward, Ctrl+Left / Ctrl+Right for the previous
+  and next song) are handled in `MainWindow.Root_PreviewKeyDown`, not as accelerators. An accelerator gets a key
+  only if the focused control leaves it alone, and a slider takes every arrow whatever is held with it: measured
+  with the volume and with the scrubber focused, Ctrl+Right moved the slider a step and the song stayed. The
+  preview handler comes before the control. It only sees keys pressed inside the window's own tree, though: a
+  flyout, a menu or a dialog is a tree of its own, so the two Ctrl+arrow accelerators stay for those (the open
+  queue) and stand down when the focus is inside the tree (`FocusIsInContent`), or a song would be skipped twice.
+  Text fields keep Ctrl+arrows for moving by words. The other accelerators (Space, Ctrl+L, Ctrl+F, Esc) are keys no
+  slider wants.
 - Spacing keeps a few lines: in the sidebar everything leading (wordmark tile, icons, covers, the avatar's centre)
   sits in one 24 px column and every text starts on the same line after it; in the player the cover and the last
   button's box are both 12 px from the island's ends, as the cover is from its top and bottom; a row's duration is

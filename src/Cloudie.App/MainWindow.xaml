@@ -21,7 +21,8 @@
     -->
     <Grid x:Name="Root" Background="{ThemeResource CloudieWindowBrush}" KeyboardAcceleratorPlacementMode="Hidden">
         <!-- Shortcuts live on the root so they work on every page; the handlers skip text boxes and buttons. Back and
-             forward (Alt+Left / Alt+Right, the keyboard's own keys) are not among them: see Root_PreviewKeyDown. -->
+             forward (Alt+Left / Alt+Right, the keyboard's own keys) are not among them, and the two Ctrl+arrows only
+             serve a focus outside the window's tree (the open queue): see Root_PreviewKeyDown. -->
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Key="Space" Invoked="PlayPause_Invoked" />
             <KeyboardAccelerator Key="Right" Modifiers="Control" Invoked="Next_Invoked" />

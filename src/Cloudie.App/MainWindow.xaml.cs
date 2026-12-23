@@ -23,6 +23,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Windows.Foundation;
 using Windows.Graphics;
 using Windows.UI;
+using VirtualKey = Windows.System.VirtualKey;
 
 namespace Cloudie.App;
 
@@ -405,20 +406,35 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Alt+Left / Alt+Right and a keyboard's own back and forward keys. Taken on the way down, before the control
-    /// with focus sees the key: as accelerators they shared the arrow with it, and a slider that had focus (the
-    /// volume, after a drag) moved a step with every Alt+Left. A key held down steps once.
+    /// The shortcuts made of arrow keys: Alt+Left / Alt+Right (and a keyboard's own back and forward keys) step
+    /// through the pages, Ctrl+Left / Ctrl+Right through the queue. They are taken here, on the key's way down,
+    /// before the control with focus sees it. An accelerator gets a key only if that control leaves it alone,
+    /// and a slider takes every arrow whatever is held with it: with the volume or the scrubber focused (after a
+    /// click on it) Ctrl+Right moved the slider one step and the song stayed. Text fields keep Ctrl+arrows for
+    /// moving by words. A key held down acts once.
     /// </summary>
     private void Root_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        var left = e.Key == VirtualKey.Left;
+        var right = e.Key == VirtualKey.Right;
         var alt = e.KeyStatus.IsMenuKeyDown;
-        var back = e.Key == Windows.System.VirtualKey.GoBack || alt && e.Key == Windows.System.VirtualKey.Left;
-        var forward = e.Key == Windows.System.VirtualKey.GoForward || alt && e.Key == Windows.System.VirtualKey.Right;
-        if (!back && !forward) return;
+        var ctrl = IsDown(VirtualKey.Control);
+        var shift = IsDown(VirtualKey.Shift);
+        Action? action = null;
+        if (e.Key == VirtualKey.GoBack || left && alt && !ctrl && !shift) action = GoBack;
+        else if (e.Key == VirtualKey.GoForward || right && alt && !ctrl && !shift) action = GoForward;
+        else if ((left || right) && ctrl && !alt && !shift && !IsTyping()) action = right ? SkipToNext : SkipToPrevious;
+        if (action is null) return;
         e.Handled = true;
-        if (e.KeyStatus.WasKeyDown) return;
-        if (back) GoBack(); else GoForward();
+        if (!e.KeyStatus.WasKeyDown) action();
     }
+
+    private static bool IsDown(VirtualKey key) =>
+        InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
+
+    private void SkipToNext() => _ = ViewModel.Player.NextAsync();
+
+    private void SkipToPrevious() => _ = ViewModel.Player.PreviousAsync();
 
     /// <summary>The side buttons of a mouse step back and forward, wherever the pointer is.</summary>
     private void Root_PointerPressed(object sender, PointerRoutedEventArgs e)
@@ -823,17 +839,33 @@ public sealed partial class MainWindow : Window
         args.Handled = true;
     }
 
+    /// <summary>
+    /// True while the focus is in the window's own tree, where <see cref="Root_PreviewKeyDown"/> sees every key
+    /// first. A flyout, a menu or a dialog is a tree of its own: keys pressed there never pass through Root.
+    /// </summary>
+    private bool FocusIsInContent()
+    {
+        for (var node = FocusedElement as DependencyObject; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (ReferenceEquals(node, Root)) return true;
+        }
+        return false;
+    }
+
+    // Ctrl+Right / Ctrl+Left as accelerators serve the focus that is outside the window's tree (the open queue):
+    // inside it Root_PreviewKeyDown has dealt with the key, and the two must not both skip a song.
+
     private void Next_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (IsTyping()) return;
-        _ = ViewModel.Player.NextAsync();
+        if (IsTyping() || FocusIsInContent()) return;
+        SkipToNext();
         args.Handled = true;
     }
 
     private void Previous_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (IsTyping()) return;
-        _ = ViewModel.Player.PreviousAsync();
+        if (IsTyping() || FocusIsInContent()) return;
+        SkipToPrevious();
         args.Handled = true;
     }
 
