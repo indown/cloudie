@@ -87,12 +87,13 @@ public sealed partial class MainViewModel : ObservableObject
         var mine = playlists.Where(p => p.Creator?.UserId == profile.UserId).ToList();
         var subscribed = playlists.Where(p => p.Creator?.UserId != profile.UserId).ToList();
         MenuItems.Add(NavigationEntry.Header("创建的歌单"));
-        // A playlist shows its cover; "我喜欢的音乐" keeps the heart it is known by.
+        // A playlist shows its cover; "我喜欢的音乐" keeps the heart it is known by, and that name rather than the
+        // one NetEase gives it ("某某喜欢的音乐").
         foreach (var playlist in mine)
         {
             MenuItems.Add(new NavigationEntry
             {
-                Kind = NavigationKind.Playlist, Title = playlist.Name, Id = playlist.Id,
+                Kind = NavigationKind.Playlist, Title = playlist.IsFavorites ? AccountService.FavoritesTitle : playlist.Name, Id = playlist.Id,
                 Glyph = playlist.IsFavorites ? "" : "", CoverUrl = playlist.IsFavorites ? null : playlist.CoverUrl,
                 CanEdit = !playlist.IsFavorites
             });

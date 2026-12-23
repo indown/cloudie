@@ -193,7 +193,10 @@ public sealed partial class TrackListViewModel : ObservableObject
     /// <summary>Puts a list, cached or fresh, on the page. The rows are rebuilt only when the songs differ.</summary>
     private void Apply(CachedTrackList list)
     {
-        Title = list.Title;
+        // The account's own liked songs go by the app's name for them. Decided here and not where the list is
+        // stored: the cached copy keeps NetEase's name ("某某喜欢的音乐"), and copies from before this are on disk.
+        var ownFavorites = _playlistId != 0 && list.SpecialType == 5 && _account.IsOwn(_playlistId);
+        Title = ownFavorites ? AccountService.FavoritesTitle : list.Title;
         Subtitle = list.Subtitle;
         SubtitleLinks = TextLink.ForCredits(list.Artists);
         Description = list.Description;

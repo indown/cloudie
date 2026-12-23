@@ -88,6 +88,9 @@
   beside them. On the now-playing page the audio source is text beside 喜欢 (it was a second glass capsule, which
   read as a button). Covers carry a hairline rim, so a white cover keeps its outline on a light page. A song's
   menu says 喜欢 or 取消喜欢 for the song it opened on.
+- App: the account's own liked songs are called 我喜欢的音乐 in the sidebar and on their page (title, and the
+  title that moves into the toolbar), instead of the name NetEase gives the list, 「昵称」喜欢的音乐. Somebody else's
+  liked-songs list keeps its owner's name.
 - App: spacing, measured on screenshots rather than by eye. In the sidebar the wordmark's tile stands where the
   icons and covers below it do and its name where their titles start (it was 4 and 6 px to the left of them), and
   the account's name starts on that line too. The player's cover is as far from the island's left end as from

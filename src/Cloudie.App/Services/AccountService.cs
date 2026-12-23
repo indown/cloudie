@@ -26,6 +26,12 @@ public sealed partial class AccountService(NeteaseApi api, LogService log, Track
     public int PlaybackVipType => Math.Max(VipType, SourceVipType?.Invoke() ?? 0);
     public PlaylistSummary? Favorites => Playlists.FirstOrDefault(static p => p.IsFavorites);
 
+    /// <summary>
+    /// What the account's own liked-songs list is called in the app. NetEase names it after the account
+    /// ("某某喜欢的音乐"); to its owner it is simply this. Somebody else's liked songs keep their owner's name.
+    /// </summary>
+    public const string FavoritesTitle = "我喜欢的音乐";
+
     public event EventHandler? LikedSongsChanged;
 
     /// <summary>The start-up restore of a stored session; pages that want to load signed in await it first.</summary>
