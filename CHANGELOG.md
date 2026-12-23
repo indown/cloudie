@@ -93,6 +93,8 @@
   system), and the two dialogs with a class of their own (sign-in, Navidrome server) fell back to the old square
   system template: WinUI's implicit `ContentDialog` style does not apply to subclasses.
 - App: the song restored at start-up left the now-playing backdrop grey until the next song; it is tinted at once.
+- App: a song name too long for its column was cut off mid-letter instead of ending in an ellipsis (the name sat
+  in a horizontal StackPanel, which never tells its children how little room there is).
 - App: every list page opened, and every visit to the FM page, stayed in memory for as long as the app ran: their
   subscriptions to the player were never taken back, so the player held the page, its view-model and all its
   rows. List view-models detach when their page is left; the FM page subscribes only while it is on screen.

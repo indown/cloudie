@@ -84,7 +84,8 @@
                         </Grid>
                     </Border>
                     <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <!-- A LinePanel, so that a name too long for the column ends in an ellipsis instead of being cut off. -->
+                        <controls:LinePanel Spacing="6">
                             <TextBlock Text="{x:Bind Name}" FontSize="14" TextTrimming="CharacterEllipsis" />
                             <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource SecondaryTextStyle}" VerticalAlignment="Center"
                                        Visibility="{x:Bind Subtitle, Converter={StaticResource NullToVisibility}}" />
@@ -92,7 +93,7 @@
                                     Visibility="{x:Bind GrayReason, Converter={StaticResource NullToVisibility}}">
                                 <TextBlock Text="{x:Bind GrayReason}" FontSize="10" Foreground="{ThemeResource CloudieTextSecondaryBrush}" />
                             </Border>
-                        </StackPanel>
+                        </controls:LinePanel>
                         <!-- Every artist and the album are names to click: each opens its page (LinkText). -->
                         <controls:LinkText Links="{x:Bind ArtistLinks}" TextStyle="{StaticResource SecondaryTextStyle}" HorizontalAlignment="Left" />
                     </StackPanel>
